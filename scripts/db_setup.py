@@ -30,7 +30,7 @@ cursor.execute("""
         mfa VARCHAR(100),
         FOREIGN KEY (admin_id) REFERENCES SYSTEM_ADMIN(admin_id)) )""")
 
-# 3. STUDENT (weak entity) (ucid, username, name, email, degree, year_of_study, status)
+# 3. STUDENT (weak entity) (student_id, username, name, email, degree, year_of_study, status)
 cursor.execute("""
     CREATE TABLE IF NOT EXISTS STUDENT (
         student_id VARCHAR(10),               
@@ -42,7 +42,7 @@ cursor.execute("""
         PRIMARY KEY (student_id, username),
         FOREIGN KEY (username) REFERENCES ACCOUNT(username) ON DELETE CASCADE )""")
 
-# 4. INSTRUCTOR (weak entity) (name, email, username, office_hours, office_room)
+# 4. INSTRUCTOR (name, email, username, office_hours, office_room)
 cursor.execute("""
     CREATE TABLE IF NOT EXISTS INSTRUCTOR (
         name VARCHAR(100), 
