@@ -18,7 +18,7 @@ cursor.execute("""
         admin_id INT AUTO_INCREMENT PRIMARY KEY,
         role VARCHAR(50) NOT NULL,
         admin_name VARCHAR(100) NOT NULL,
-        email VARCHAR(100) NOT NULL UNIQUE )""")           # What are the roles we want to encode?
+        email VARCHAR(100) NOT NULL UNIQUE )""")
 
 # 2. ACCOUNT (admin_id, username, email, password, MFA)
 cursor.execute("""
@@ -27,32 +27,29 @@ cursor.execute("""
         username VARCHAR(50) PRIMARY KEY, 
         email VARCHAR(100) NOT NULL UNIQUE, 
         password VARCHAR(255) NOT NULL, 
-        MFA VARCHAR(100),
-        FOREIGN KEY (admin_id) REFERENCES SYSTEM_ADMIN(admin_id)) )""")      # Check if this can be null
+        mfa VARCHAR(100),
+        FOREIGN KEY (admin_id) REFERENCES SYSTEM_ADMIN(admin_id)) )""")
 
 # 3. STUDENT (weak entity) (ucid, username, name, email, degree, year_of_study, status)
 cursor.execute("""
     CREATE TABLE IF NOT EXISTS STUDENT (
-        ucid VARCHAR(10),               
+        student_id VARCHAR(10),               
         username VARCHAR(50), 
         name VARCHAR(100) NOT NULL, 
         email VARCHAR(100) NOT NULL UNIQUE, 
         degree VARCHAR(100), 
         year_of_study INT, 
-        status VARCHAR(20),
-        PRIMARY KEY (ucid, username),
-        FOREIGN KEY (username) REFERENCES ACCOUNT(username) ON DELETE CASCADE )""")  # Should this still be here?, Should we change ucid since its Ucalgary specific?
+        PRIMARY KEY (student_id, username),
+        FOREIGN KEY (username) REFERENCES ACCOUNT(username) ON DELETE CASCADE )""")
 
 # 4. INSTRUCTOR (weak entity) (name, email, username, office_hours, office_room)
 cursor.execute("""
     CREATE TABLE IF NOT EXISTS INSTRUCTOR (
         name VARCHAR(100), 
         email VARCHAR(100), 
-        username VARCHAR(50), 
         office_hours VARCHAR(100), 
         office_room VARCHAR(50),
-        PRIMARY KEY (email, username),
-        FOREIGN KEY (username) REFERENCES ACCOUNT(username) ON DELETE CASCADE )""")
+        PRIMARY KEY (email) )""")
 
 # 5. SECTION (weak entity) (section_id, course_code, time, capacity, instructor_name, email)
 cursor.execute("""
@@ -61,7 +58,6 @@ cursor.execute("""
         course_code VARCHAR(20), 
         time VARCHAR(100), 
         capacity INT NOT NULL, 
-        instructor_name VARCHAR(100),
         email VARCHAR(100),
         PRIMARY KEY (section_id, course_code),
         FOREIGN KEY (course_code) REFERENCES COURSE(course_code) ON DELETE CASCADE,
@@ -93,7 +89,7 @@ cursor.execute("""
 # 9. REGISTERED_IN (ucid, section_id, status)
 cursor.execute("""
     CREATE TABLE IF NOT EXISTS REGISTERED_IN (
-        ucid VARCHAR(20), 
+        student_id VARCHAR(20), 
         section_id INT, 
         status VARCHAR(20) DEFAULT 'enrolled',
         PRIMARY KEY (ucid, section_id),
