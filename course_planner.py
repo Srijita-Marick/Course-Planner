@@ -3,7 +3,7 @@ from flask import Flask, render_template, url_for, flash, redirect
 from flask_wtf import FlaskForm
 from flask_sqlalchemy import SQLAlchemy
 from dotenv import load_dotenv
-from model import migrate # migration set up
+from model import Migrate # connect to the database and migration setup
 
 load_dotenv()
 
@@ -15,8 +15,11 @@ app.config['SQLALCHEMY_DATABASE_URI'] = (
 )
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
-db = SQLAlchemy(app)
-migrate.init_app(app, db)       #initialize migration with the Flask app and database
+db = SQLAlchemy()
+migrate = Migrate()
+
+db.init_app(app)
+migrate.init_app(app, db)      #initialize migration with the Flask app and database
 
 @app.route("/")
 def signup():
