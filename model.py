@@ -10,6 +10,8 @@ class SystemAdmin(db.Model):
     admin_name = db.Column(db.String(120), nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
 
+    accounts = db.relationship("Account", back_populates="admin")
+
 
 #2. Account table
 class Account(db.Model):
@@ -20,6 +22,10 @@ class Account(db.Model):
     password = db.Column(db.String(120), nullable=False)
     mfa = db.Column(db.Boolean, default=False)
     admin_id = db.Column(db.Integer, db.ForeignKey('SYSTEM_ADMIN.admin_id')) # Foreign Key to System_Admin
+
+    admin = db.relationship("SystemAdmin", back_populates="accounts")    
+
+    student = db.relationship("Student", back_populates="account", uselist=False)
 
 
 #3. Student table
@@ -33,6 +39,8 @@ class Student(db.Model):
     degree = db.Column(db.String(120), nullable=False)
     year_of_study = db.Column(db.Integer, nullable=False)
 
+    account = db.relationship("Account", back_populates="student")
+
 
 #4. Instructor table
 class Instructor(db.Model):
@@ -42,6 +50,8 @@ class Instructor(db.Model):
     name = db.Column(db.String(120), nullable=False)
     office_hours = db.Column(db.String(120), nullable=True)
     office_room = db.Column(db.String(50), nullable=True)
+
+    sections = db.relationship("Section", back_populates="instructor")
 
 
 #5. Course table
@@ -55,6 +65,8 @@ class Course(db.Model):
     antirequisite = db.Column(db.String(120), nullable=True)
     credits = db.Column(db.Integer, nullable=False)                 #added credits, not in relational schema
 
+    sections = db.relationship("Section", back_populates="course",lazy=True)
+
 
 #6. Section table
 class Section(db.Model):
@@ -65,6 +77,9 @@ class Section(db.Model):
     time = db.Column(db.String(50), nullable=False)
     capacity = db.Column(db.Integer, nullable=False)
     instructor_email = db.Column(db.String(120), db.ForeignKey("INSTRUCTOR.email"), nullable=False, index=True)  # Foreign Key to Instructor
+
+    course = db.relationship("Course", back_populates="sections")
+    instructor = db.relationship("Instructor", back_populates="sections")
 
 #7. Time Slot table
 class time_slot(db.Model):
