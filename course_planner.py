@@ -6,6 +6,8 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+from model import db, migrate       #connect to the database and migration setup
+
 app = Flask(__name__)
 
 app.config['SQLALCHEMY_DATABASE_URI'] = (
@@ -15,6 +17,9 @@ app.config['SQLALCHEMY_DATABASE_URI'] = (
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db = SQLAlchemy(app)
+
+db.init_app(app)                #initialize the database with the Flask app
+migrate.init_app(app, db)       #initialize migration with the Flask app and database
 
 @app.route("/")
 def signup():
