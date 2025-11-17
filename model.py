@@ -19,14 +19,14 @@ class Account(db.Model):
     email = db.Column(db.String(120), unique=True, nullable=False)
     password = db.Column(db.String(120), nullable=False)
     mfa = db.Column(db.Boolean, default=False)
-    admin_id = db.Column(db.Integer, db.ForeignKey('system_admin.admin_id')) # Foreign Key to System_Admin
+    admin_id = db.Column(db.Integer, db.ForeignKey('SYSTEM_ADMIN.admin_id')) # Foreign Key to System_Admin
 
 
 #3. Student table
 class Student(db.Model):
     __tablename__ = "STUDENT"
 
-    username = db.Column(db.String(50), db.ForeignKey('account.username'))
+    username = db.Column(db.String(50), db.ForeignKey('ACCOUNT.username'))
     student_id = db.Column(db.Integer, primary_key=True)            # Primary Key
     name = db.Column(db.String(120), nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
@@ -61,10 +61,10 @@ class Section(db.Model):
     __tablename__ = "SECTION"
 
     section_id = db.Column(db.Integer, primary_key=True)             # Primary Key
-    course_code = db.Column(db.String(10), db.ForeignKey('course.course_code'))
+    course_code = db.Column(db.String(10), db.ForeignKey('COURSE.course_code'))
     time = db.Column(db.String(50), nullable=False)
     capacity = db.Column(db.Integer, nullable=False)
-    email = db.Column(db.String(120), db.ForeignKey("instructor.email"), nullable=False, index=True)  # Foreign Key to Instructor
+    email = db.Column(db.String(120), db.ForeignKey("INSTRUCTOR.email"), nullable=False, index=True)  # Foreign Key to Instructor
 
 #7. Time Slot table
 class time_slot(db.Model):
@@ -82,3 +82,24 @@ class room(db.model):
     building = db.Column(db.String(100), nullable=False)
     capacity =db.Column(db.Integer, nullable=False)
 
+#9. Registered In Table
+class registered_in(db.Model):
+    __tablename__ = "REGISTERED_IN"
+
+    student_id = db.Column(db.Integer, db.ForeignKey('STUDENT.student_id'), nullable=False, primary_key=True)
+    section_id = db.Coulmn(db.Integer, db.ForeignKey('SECTION.section_id'), nullable=False)
+    status = db.Column(db.String(50), nullable=False)
+
+#10 Scheduled In Table
+class scheduled_in(db.Model):
+    __tablename__ = "SCHEDULED_IN"
+
+    section_id = db.Coulmn(db.Integer, db.ForeignKey('SECTION.section_id'), nullable=False, primary_key=True)
+    slot_id = db.Coulmn(db.Integer, db.ForeignKey('TIME_SLOT.slot_id'), nullable=False, primary_key=True)
+
+#11 Held In Table
+class held_in(db.Model):
+    __tablename__ = "HELD_IN"
+
+    section_id = db.Coulmn(db.Integer, db.ForeignKey('SECTION.section_id'), nullable=False, primary_key=True)
+    room_number = db.Column(db.Integer, db.ForeignKey('ROOM.room_number'), nullable=False, primary_key=True)
