@@ -64,11 +64,7 @@ class Section(db.Model):
     course_code = db.Column(db.String(10), db.ForeignKey('COURSE.course_code'))
     time = db.Column(db.String(50), nullable=False)
     capacity = db.Column(db.Integer, nullable=False)
-<<<<<<< HEAD
     instructor_email = db.Column(db.String(120), db.ForeignKey("INSTRUCTOR.email"), nullable=False, index=True)  # Foreign Key to Instructor
-=======
-    email = db.Column(db.String(120), db.ForeignKey("INSTRUCTOR.email"), nullable=False, index=True)  # Foreign Key to Instructor
->>>>>>> a1789f0c66aa585a56562f98e9958258d3af2036
 
 #7. Time Slot table
 class time_slot(db.Model):
