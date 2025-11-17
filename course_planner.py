@@ -1,10 +1,9 @@
 from flask import Flask, render_template, url_for, flash, redirect
 from flask_wtf import FlaskForm
-from forms import RegistrationForm, LoginForm
 
 app = Flask(__name__)
 
-app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql://root:password123@localhost/'
+app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql://root:password1234@localhost/coursePlannerDatabase'
 
 @app.route("/")
 def signup():

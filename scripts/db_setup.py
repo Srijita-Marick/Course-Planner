@@ -114,6 +114,10 @@ cursor.execute("""
         FOREIGN KEY (section_id) REFERENCES SECTION(section_id) ON DELETE CASCADE,
         FOREIGN KEY (room_number) REFERENCES ROOM(room_number) ON DELETE CASCADE )""")
 
+cursor.execute("SHOW DATABASES")
+for db in cursor:
+    print(db)
+
 mydb.commit()
 cursor.close()
 mydb.close()
