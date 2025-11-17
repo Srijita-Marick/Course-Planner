@@ -1,15 +1,19 @@
+import os
+from dotenv import load_dotenv
 import mysql.connector as ms
 
+load_dotenv()
+
 mydb = ms.connect(
-    host="localhost",
-    user="root",
-    password="password1234")
+    host=os.getenv("DB_HOST", ""),
+    user=os.getenv("DB_USER", ""),
+    password=os.getenv("DB_PASSWORD", ""))
 
 cursor = mydb.cursor()
 
 # Create the database
-cursor.execute("CREATE DATABASE IF NOT EXISTS coursePlannerDatabase")
-cursor.execute("USE coursePlannerDatabase")
+cursor.execute("CREATE DATABASE IF NOT EXISTS courseplannerdatabase")
+cursor.execute("USE courseplannerdatabase")
 
 # Create the tables (taken from the relational schema)
 # 1. SYSTEM_ADMIN (admin_id, role, admin_name, email)
@@ -28,9 +32,18 @@ cursor.execute("""
         email VARCHAR(100) NOT NULL UNIQUE, 
         password VARCHAR(255) NOT NULL, 
         mfa VARCHAR(100),
-        FOREIGN KEY (admin_id) REFERENCES SYSTEM_ADMIN(admin_id)) )""")
+        FOREIGN KEY (admin_id) REFERENCES SYSTEM_ADMIN(admin_id)) """)
 
-# 3. STUDENT (weak entity) (student_id, username, name, email, degree, year_of_study, status)
+# 3. COURSE (course_code, course_name, course_description, prerequisite, antirequisite)
+cursor.execute("""
+    CREATE TABLE IF NOT EXISTS COURSE (
+        course_code VARCHAR(20) PRIMARY KEY, 
+        course_name VARCHAR(200) NOT NULL, 
+        course_description TEXT, 
+        prerequisite VARCHAR(500), 
+        antirequisite VARCHAR(500) )""")
+
+# 4. STUDENT (weak entity) (student_id, username, name, email, degree, year_of_study, status)
 cursor.execute("""
     CREATE TABLE IF NOT EXISTS STUDENT (
         student_id VARCHAR(10),               
@@ -42,7 +55,7 @@ cursor.execute("""
         PRIMARY KEY (student_id, username),
         FOREIGN KEY (username) REFERENCES ACCOUNT(username) ON DELETE CASCADE )""")
 
-# 4. INSTRUCTOR (name, email, username, office_hours, office_room)
+# 5. INSTRUCTOR (name, email, username, office_hours, office_room)
 cursor.execute("""
     CREATE TABLE IF NOT EXISTS INSTRUCTOR (
         name VARCHAR(100), 
@@ -51,7 +64,7 @@ cursor.execute("""
         office_room VARCHAR(50),
         PRIMARY KEY (email) )""")
 
-# 5. SECTION (weak entity) (section_id, course_code, time, capacity, instructor_name, email)
+# 6. SECTION (weak entity) (section_id, course_code, time, capacity, instructor_name, email)
 cursor.execute("""
     CREATE TABLE IF NOT EXISTS SECTION (
         section_id INT, 
@@ -70,15 +83,6 @@ cursor.execute("""
         day VARCHAR(20) NOT NULL, 
         time VARCHAR(50) NOT NULL )""")
 
-# 7. COURSE (course_code, course_name, course_description, prerequisite, antirequisite)
-cursor.execute("""
-    CREATE TABLE IF NOT EXISTS COURSE (
-        course_code VARCHAR(20) PRIMARY KEY, 
-        course_name VARCHAR(200) NOT NULL, 
-        course_description TEXT, 
-        prerequisite VARCHAR(500), 
-        antirequisite VARCHAR(500) )""")
-
 # 8. ROOM (room_number, building, capacity)
 cursor.execute("""
     CREATE TABLE IF NOT EXISTS ROOM (
@@ -92,9 +96,9 @@ cursor.execute("""
         student_id VARCHAR(20), 
         section_id INT, 
         status VARCHAR(20) DEFAULT 'enrolled',
-        PRIMARY KEY (ucid, section_id),
-        FOREIGN KEY (ucid) REFERENCES STUDENT() ON DELETE CASCADE,
-        FOREIGN KEY (section_id) REFERENCES SECTION() ON DELETE CASCADE )""")
+        PRIMARY KEY (student_id, section_id),
+        FOREIGN KEY (student_id) REFERENCES STUDENT(student_id) ON DELETE CASCADE,
+        FOREIGN KEY (section_id) REFERENCES SECTION(section_id) ON DELETE CASCADE )""")
 
 # 10. SCHEDULED_IN (section_id, slot_id)
 cursor.execute("""
