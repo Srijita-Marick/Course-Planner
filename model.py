@@ -19,14 +19,14 @@ class Account(db.Model):
     email = db.Column(db.String(120), unique=True, nullable=False)
     password = db.Column(db.String(120), nullable=False)
     mfa = db.Column(db.Boolean, default=False)
-    admin_id = db.Column(db.Integer, db.ForeignKey('system_admin.admin_id')) # Foreign Key to System_Admin
+    admin_id = db.Column(db.Integer, db.ForeignKey('SYSTEM_ADMIN.admin_id')) # Foreign Key to System_Admin
 
 
 #3. Student table
 class Student(db.Model):
     __tablename__ = "STUDENT"
 
-    username = db.Column(db.String(50), db.ForeignKey('account.username'))
+    username = db.Column(db.String(50), db.ForeignKey('ACCOUNT.username'))
     student_id = db.Column(db.Integer, primary_key=True)            # Primary Key
     name = db.Column(db.String(120), nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
@@ -51,8 +51,8 @@ class Course(db.Model):
     course_code = db.Column(db.String(10), primary_key=True)          # Primary Key
     course_name = db.Column(db.String(120), nullable=False)
     course_description = db.Column(db.Text, nullable=True)
-    prerequisites = db.Column(db.String(120), nullable=True)
-    antirequisites = db.Column(db.String(120), nullable=True)
+    prerequisite = db.Column(db.String(120), nullable=True)
+    antirequisite = db.Column(db.String(120), nullable=True)
     credits = db.Column(db.Integer, nullable=False)                 #added credits, not in relational schema
 
 
@@ -61,10 +61,10 @@ class Section(db.Model):
     __tablename__ = "SECTION"
 
     section_id = db.Column(db.Integer, primary_key=True)             # Primary Key
-    course_code = db.Column(db.String(10), db.ForeignKey('course.course_code'))
+    course_code = db.Column(db.String(10), db.ForeignKey('COURSE.course_code'))
     time = db.Column(db.String(50), nullable=False)
     capacity = db.Column(db.Integer, nullable=False)
-    email = db.Column(db.String(120), db.ForeignKey("instructor.email"), nullable=False, index=True)  # Foreign Key to Instructor
+    instructor_email = db.Column(db.String(120), db.ForeignKey("INSTRUCTOR.email"), nullable=False, index=True)  # Foreign Key to Instructor
 
 #7. Time Slot table
 class time_slot(db.Model):
@@ -75,7 +75,7 @@ class time_slot(db.Model):
     time = db.Column(db.String(10), nullable=False)
 
 #8. Room table
-class room(db.model):
+class room(db.Model):
     __tablename__ = "ROOM"
 
     room_number = db.Column(db.String(100), primary_key=True, nullable=False)
