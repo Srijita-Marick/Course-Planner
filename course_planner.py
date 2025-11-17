@@ -3,7 +3,6 @@ from flask import Flask, render_template, url_for, flash, redirect
 from flask_wtf import FlaskForm
 from flask_sqlalchemy import SQLAlchemy
 from dotenv import load_dotenv
-from model import Migrate # connect to the database and migration setup
 
 load_dotenv()
 
