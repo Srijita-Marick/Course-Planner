@@ -3,9 +3,11 @@ from flask import Flask, render_template, url_for, flash, redirect
 from flask_wtf import FlaskForm
 from model import db
 from dotenv import load_dotenv
+from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate # connect to the database and migration setup
 
 load_dotenv()
+db = SQLAlchemy()
 migrate = Migrate()
 
 app = Flask(__name__)
