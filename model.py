@@ -40,6 +40,7 @@ class Student(db.Model):
     year_of_study = db.Column(db.Integer, nullable=False)
 
     account = db.relationship("Account", back_populates="student")
+    registrations = db.relationship("RegisteredIn", back_populates="student", cascade="all, delete-orphan", lazy=True)
 
 
 #4. Instructor table
@@ -81,6 +82,7 @@ class Section(db.Model):
     course = db.relationship("Course", back_populates="sections")
     instructor = db.relationship("Instructor", back_populates="sections")
 
+
 #7. Time Slot table
 class time_slot(db.Model):
     __tablename__ = "TIME_SLOT"
@@ -109,12 +111,12 @@ class registered_in(db.Model):
 class scheduled_in(db.Model):
     __tablename__ = "SCHEDULED_IN"
 
-    section_id = db.Coulmn(db.Integer, db.ForeignKey('SECTION.section_id'), nullable=False, primary_key=True)
-    slot_id = db.Coulmn(db.Integer, db.ForeignKey('TIME_SLOT.slot_id'), nullable=False, primary_key=True)
+    section_id = db.Column(db.Integer, db.ForeignKey('SECTION.section_id'), nullable=False, primary_key=True)
+    slot_id = db.Column(db.Integer, db.ForeignKey('TIME_SLOT.slot_id'), nullable=False, primary_key=True)
 
 #11 Held In Table
 class held_in(db.Model):
     __tablename__ = "HELD_IN"
 
-    section_id = db.Coulmn(db.Integer, db.ForeignKey('SECTION.section_id'), nullable=False, primary_key=True)
+    section_id = db.Column(db.Integer, db.ForeignKey('SECTION.section_id'), nullable=False, primary_key=True)
     room_number = db.Column(db.Integer, db.ForeignKey('ROOM.room_number'), nullable=False, primary_key=True)
