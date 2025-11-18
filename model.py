@@ -81,7 +81,9 @@ class Section(db.Model):
 
     course = db.relationship("Course", back_populates="sections")
     instructor = db.relationship("Instructor", back_populates="sections")
-
+    registrations = db.relationship("RegisteredIn", back_populates="section", cascade="all, delete-orphan", lazy=True)
+    schedules = db.relationship("ScheduledIn", back_populates="section", cascade="all, delete-orphan", lazy=True)
+    rooms_held = db.relationship("HeldIn", back_populates="section", cascade="all, delete-orphan", lazy=True)
 
 #7. Time Slot table
 class time_slot(db.Model):
