@@ -1,10 +1,30 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+{% extends "layout.html" %}
 
-</body>
-</html>
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md">
+            <div class="media row content-section">
+                <h1 class="account-heading">Hi, ABC!</h1>
+                <div class="col-md-4">
+                    <img class="rounded-circle account-img" src="default.jpeg">
+                </div>
+                <div class="media-body col-md-8">
+                    <p class="text-secondary">123456789</p>
+                    <p class="text-secondary">Computer Science</p>
+                    <p class="text-secondary">3rd year</p>
+                </div>
+            </div>
+
+<!--            <div class="text-center">-->
+<!--                <button onclick="location.href='/planner'" type="button" class="btn-primary btn-lg" style="margin-top: 40px"> Plan Course</button>-->
+<!--            </div>-->
+        </div>
+        <div class="col-md">
+            <div class="content-section">
+                <h1 class="account-heading" style="text-align: center">Edit Account Details</h1>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
