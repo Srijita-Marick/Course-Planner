@@ -1,4 +1,4 @@
-from model import ( db,SystemAdmin, Account, Student, Instructor, Course, Section)
+from model import ( db,SystemAdmin, Account, Student, Course, Section, time_slot, Room)
 
 # SystemAdmin
 def create_system_admin(admin_name, email, role = 'admin'):
@@ -9,6 +9,34 @@ def create_system_admin(admin_name, email, role = 'admin'):
 
 def get_system_admin_by_email(email):
     return SystemAdmin.query.filter_by(email=email).first()
+
+
+# Account
+def create_account(username, email, password, mfa=False, admin_id=None):
+    account = Account(username=username, email=email,password=password, mfa=mfa, admin_id=admin_id,)
+    db.session.add(account)
+    db.session.commit()
+    return account
+
+def get_account_by_username(username):
+    return Account.query.filter_by(username=username).first()
+
+def get_account_by_email(email):
+    return Account.query.filter_by(email=email).first()
+
+def login_account(username, password):
+    account = get_account_by_username(username)
+    if account and account.password == password:
+        return account
+    return None
+
+def reset_account_password(username, new_password):
+    account = get_account_by_email(email)
+    if account:
+        account.password = new_password
+        db.session.commit()
+        return account
+    return None
 
 
 # Student
@@ -24,16 +52,14 @@ def get_student_by_username(username):
 def get_student_by_id(student_id):
     return Student.query.filter_by(student_id=student_id).first()
 
+def get_student_name(student_id):
+    student = get_student_by_id(student_id)
+    return student.name if student else None
 
-# Instructor
-def create_instructor(email, name, office_hours=None, office_room=None):
-    instructor = Instructor(email=email, name=name, office_hours=office_hours, office_room=office_room)
-    db.session.add(instructor)
-    db.session.commit()
-    return instructor
+def get_student_ucid(student_id):
+    student = get_student_by_id(student_id)
+    return student_id
 
-def get_instructor_by_email(email):
-    return Instructor.query.filter_by(email=email).first()
 
 
 # Course
@@ -47,6 +73,23 @@ def create_course(course_code, course_name, course_description=None, prerequisit
 def get_course_by_code(course_code):
     return Course.query.filter_by(course_code=course_code).first()
   
+def get_course_by_name(name_substring):
+    # basic search by name
+    return Course.query.filter(Course.course_name.ilike(f"%{name_substring}%")).all()
+
 def get_all_courses():
     return Course.query.all()
 
+
+# Section
+def create_section(section_id, course_code, slot_id, capacity, instructor, room_number):
+    section = Section(section_id=section_id, course_code=course_code, slot_id=slot_id, capacity=capacity, instructor=instructor, room_number=room_number)
+    db.session.add(section)
+    db.session.commit()
+    return section
+
+def get_section_by_id(section_id):
+    return Section.query.filter_by(section_id=section_id).first()
+
+def get_sections_by_course_code(course_code):
+    return Section.query.filter_by(course_code=course_code).all()
