@@ -10,8 +10,9 @@ class Account(db.Model):
     password = db.Column(db.String(255), nullable=False)
     mfa = db.Column(db.String(100), nullable=True) # For testing, it is string
 
-    admin = db.relationship("SystemAdmin", back_populates="accounts", uselist=False, cascade="all, delete-orphan")
-    students = db.relationship("Student", back_populates="accounts", uselist=False, cascade="all, delete-orphan")
+    admin = db.relationship("SystemAdmin", back_populates="accounts", uselist=False, cascade="all, delete-orphan", foreign_keys="[SystemAdmin.username]")
+    admin_email = db.relationship("SystemAdmin", back_populates="emails", uselist=False, cascade="all, delete-orphan", foreign_keys="[SystemAdmin.email]")
+    students = db.relationship("Student", back_populates="accounts", uselist=False, cascade="all, delete-orphan", foreign_keys="[Student.username]")
 
 #2. System_Admin table
 class SystemAdmin(db.Model):
@@ -21,7 +22,8 @@ class SystemAdmin(db.Model):
     admin_name = db.Column(db.String(100), nullable=False)
     email = db.Column(db.String(100), db.ForeignKey('ACCOUNT.email'), unique=True, nullable=False)
 
-    accounts = db.relationship("Account", back_populates="admin")
+    accounts = db.relationship("Account", foreign_keys=[username],  back_populates="admin")
+    emails = db.relationship("Account", foreign_keys=[email],  back_populates="admin_email")
 
 #3. Student table
 class Student(db.Model):
@@ -34,7 +36,7 @@ class Student(db.Model):
     degree = db.Column(db.String(100), nullable=False)
     year_of_study = db.Column(db.Integer, nullable=False)
 
-    accounts = db.relationship("Account", back_populates="students")
+    accounts = db.relationship("Account", foreign_keys=[username], back_populates="students")
     registrations = db.relationship("Registered_in", back_populates="students", cascade="all, delete-orphan", lazy=True)
 
 #4. Course table
