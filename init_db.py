@@ -4,6 +4,8 @@ from dotenv import load_dotenv
 import pymysql
 
 load_dotenv()
+with open('database.sql', 'r') as f:
+    sql_commands = f.read()
 
 connection = pymysql.connect(
     host=os.getenv("DB_HOST", ""),
@@ -12,5 +14,11 @@ connection = pymysql.connect(
 
 cursor = connection.cursor()
 cursor.execute("CREATE DATABASE IF NOT EXISTS courseplannerdatabase")
+
+for command in sql_commands.split(';'):
+    if command.strip():
+        cursor.execute(command)
+
+connection.commit()
 cursor.close()
 connection.close()
