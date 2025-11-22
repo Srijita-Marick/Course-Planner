@@ -1,14 +1,20 @@
 <!DOCTYPE html>
 <html>
 <body>
-    <h2>Add Account</h2>
-    <form action="/add" method="POST">
+    <h2>Log In</h2>
+    <form action="/login" method="POST">
         <input name="username" placeholder="Username" required>
-        <input name="email" placeholder="Email" required>
         <input name="password" placeholder="Password" required>
-        <input name="mfa" placeholder="MFA" required>
-        <button type="submit">Add</button>
+        <button type="submit">Submit</button>
     </form>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for msg in messages %}
+                <p style="color:red;">{{ msg }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
 
     <h2>Stored Accounts</h2>
     {% for acc in accounts %}

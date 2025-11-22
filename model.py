@@ -6,9 +6,9 @@ class Account(db.Model):
     __tablename__ = "ACCOUNT"
 
     username = db.Column(db.String(50), primary_key=True, unique=True, nullable=False)
-    email = db.Column(db.String(120), primary_key=True, unique=True, nullable=False)
-    password = db.Column(db.String(120), nullable=False)
-    mfa = db.Column(db.String(120), nullable=True) # For testing, it is string
+    email = db.Column(db.String(100), primary_key=True, unique=True, nullable=False)
+    password = db.Column(db.String(255), nullable=False)
+    mfa = db.Column(db.String(100), nullable=True) # For testing, it is string
 
     admin = db.relationship("SystemAdmin", back_populates="accounts", uselist=False, cascade="all, delete-orphan")
     students = db.relationship("Student", back_populates="accounts", uselist=False, cascade="all, delete-orphan")
@@ -18,8 +18,8 @@ class SystemAdmin(db.Model):
     __tablename__ = "SYSTEM_ADMIN"
 
     username = db.Column(db.String(50), db.ForeignKey('ACCOUNT.username'), primary_key=True, unique=True, nullable=False)
-    admin_name = db.Column(db.String(120), nullable=False)
-    email = db.Column(db.String(120), unique=True, nullable=False)
+    admin_name = db.Column(db.String(100), nullable=False)
+    email = db.Column(db.String(100), db.ForeignKey('ACCOUNT.email'), unique=True, nullable=False)
 
     accounts = db.relationship("Account", back_populates="admin")
 
@@ -29,9 +29,9 @@ class Student(db.Model):
 
     username = db.Column(db.String(50), db.ForeignKey('ACCOUNT.username'), primary_key=True, unique=True, nullable=False)
     student_id = db.Column(db.Integer, primary_key=True, unique=True, nullable=False)
-    name = db.Column(db.String(120), nullable=False)
-    email = db.Column(db.String(120), unique=True, nullable=False)
-    degree = db.Column(db.String(120), nullable=False)
+    name = db.Column(db.String(100), nullable=False)
+    email = db.Column(db.String(100), db.ForeignKey('ACCOUNT.email'), unique=True, nullable=False)
+    degree = db.Column(db.String(100), nullable=False)
     year_of_study = db.Column(db.Integer, nullable=False)
 
     accounts = db.relationship("Account", back_populates="students")
@@ -42,10 +42,10 @@ class Course(db.Model):
     __tablename__ = "COURSE"
 
     course_code = db.Column(db.String(10), primary_key=True, unique=True, nullable=False)
-    course_name = db.Column(db.String(120), nullable=False)
+    course_name = db.Column(db.String(100), nullable=False)
     course_description = db.Column(db.Text, nullable=True)
-    prerequisite = db.Column(db.String(120), nullable=True)
-    antirequisite = db.Column(db.String(120), nullable=True)
+    prerequisite = db.Column(db.String(100), nullable=True)
+    antirequisite = db.Column(db.String(100), nullable=True)
     # credits = db.Column(db.Integer, nullable=False)                 #added credits, not in relational schema
 
     sections = db.relationship("Section", back_populates="courses", cascade="all, delete-orphan", lazy=True)
@@ -61,24 +61,7 @@ class Room(db.Model):
     held_in = db.relationship("Held_in", back_populates="rooms", cascade="all, delete-orphan", lazy=True)
     sections = db.relationship("Section", back_populates="rooms", cascade="all, delete-orphan", lazy=True)
 
-#6. Section table
-class Section(db.Model):
-    __tablename__ = "SECTION"
-
-    section_id = db.Column(db.Integer, primary_key=True)             # Primary Key
-    course_code = db.Column(db.String(10), db.ForeignKey('COURSE.course_code'))
-    slot_id = db.Column(db.Integer, db.ForeignKey("TIME_SLOT.slot_id"), nullable=False)
-    capacity = db.Column(db.Integer, nullable=False)
-    instructor = db.Column(db.String(120), nullable=False)
-    room_number = db.Column(db.String(100), db.ForeignKey("ROOM.room_number"), nullable=False)
-
-    courses = db.relationship("Course", back_populates="sections")
-    slots = db.relationship("Time_slot", back_populates="sections")
-    rooms = db.relationship("Room", back_populates="sections")
-    registrations = db.relationship("Registered_in", back_populates="sections", cascade="all, delete-orphan")
-    held_in = db.relationship("Held_in", back_populates="sections", cascade="all, delete-orphan")
-
-#7. Time Slot table
+#6. Time Slot table
 class Time_slot(db.Model):
     __tablename__ = "TIME_SLOT"
 
@@ -89,14 +72,30 @@ class Time_slot(db.Model):
     held_in = db.relationship("Held_in", back_populates="slots", lazy=True)
     sections = db.relationship("Section", back_populates="slots", lazy=True)
 
+#7. Section table
+class Section(db.Model):
+    __tablename__ = "SECTION"
+
+    section_id = db.Column(db.Integer, primary_key=True, nullable=False)             # Primary Key
+    course_code = db.Column(db.String(10), db.ForeignKey('COURSE.course_code'), nullable=False)
+    slot_id = db.Column(db.Integer, db.ForeignKey("TIME_SLOT.slot_id"), nullable=False)
+    capacity = db.Column(db.Integer, nullable=False)
+    instructor = db.Column(db.String(100), nullable=False)
+    room_number = db.Column(db.String(100), db.ForeignKey("ROOM.room_number"), nullable=False)
+
+    courses = db.relationship("Course", back_populates="sections")
+    slots = db.relationship("Time_slot", back_populates="sections")
+    rooms = db.relationship("Room", back_populates="sections")
+    registrations = db.relationship("Registered_in", back_populates="sections", cascade="all, delete-orphan")
+    held_in = db.relationship("Held_in", back_populates="sections", cascade="all, delete-orphan")
+
 #8. Registered In Table
 class Registered_in(db.Model):
     __tablename__ = "REGISTERED_IN"
 
     student_id = db.Column(db.Integer, db.ForeignKey('STUDENT.student_id'), nullable=False, primary_key=True)
     section_id = db.Column(db.Integer, db.ForeignKey('SECTION.section_id'), nullable=False, primary_key=True)
-    section_id = db.Column(db.Integer, db.ForeignKey('SECTION.section_id'), nullable=False)
-    status = db.Column(db.String(50), nullable=False)
+    status = db.Column(db.String(20), nullable=False, default="enrolled")
 
     students = db.relationship("Student", back_populates="registrations")
     sections = db.relationship("Section", back_populates="registrations")
@@ -106,7 +105,7 @@ class Held_in(db.Model):
     __tablename__ = "HELD_IN"
 
     section_id = db.Column(db.Integer, db.ForeignKey('SECTION.section_id'), nullable=False, primary_key=True)
-    room_number = db.Column(db.Integer, db.ForeignKey('ROOM.room_number'), nullable=False, primary_key=True)
+    room_number = db.Column(db.String(100), db.ForeignKey('ROOM.room_number'), nullable=False, primary_key=True)
     slot_id = db.Column(db.Integer, db.ForeignKey('TIME_SLOT.slot_id'), nullable=False, primary_key=True)
 
     sections = db.relationship("Section", back_populates="held_in", lazy=True)

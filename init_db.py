@@ -14,6 +14,7 @@ connection = pymysql.connect(
 
 cursor = connection.cursor()
 cursor.execute("CREATE DATABASE IF NOT EXISTS courseplannerdatabase")
+cursor.execute("USE courseplannerdatabase")
 
 for command in sql_commands.split(';'):
     if command.strip():

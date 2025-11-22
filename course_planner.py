@@ -38,5 +38,18 @@ def add():
     services.create_account(username=username, email=email, password=password, mfa=mfa)
     return redirect("/")
 
+@app.route("/login", methods=["POST"])
+def login():
+    username = request.form["username"]
+    password = request.form["password"]
+
+    result = services.login_account(username=username, password=password)
+    if result:
+        flash("Login successful!")  # success message
+        return redirect("/")
+    else:
+        flash("Invalid username or password")  # error message
+        return redirect("/")
+
 if __name__ == "__main__":
     app.run(debug=True)
