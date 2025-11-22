@@ -1,14 +1,10 @@
 import os
-from flask import Flask, render_template, url_for, flash, redirect
-from flask_wtf import FlaskForm
-from model import db
+from flask import Flask, render_template, url_for, flash, redirect, request
 from dotenv import load_dotenv
-from flask_sqlalchemy import SQLAlchemy
-from flask_migrate import Migrate # connect to the database and migration setup
+import services
+from extensions import db, migrate
 
 load_dotenv()
-db = SQLAlchemy()
-migrate = Migrate()
 
 app = Flask(__name__)
 app.secret_key = "Certainly! Here's a secret key."
@@ -20,14 +16,27 @@ app.config['SQLALCHEMY_DATABASE_URI'] = (
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db.init_app(app)
-migrate.init_app(app, db)      #initialize migration with the Flask app and database
+migrate.init_app(app, db)
+
+from model import Account
 
 with app.app_context():
     db.create_all()
 
 @app.route("/")
-def signup():
-    return "Sign Up Page"
+def home():
+    accounts = Account.query.all()
+    return render_template("index.html", accounts=accounts)
+
+@app.route("/add", methods=["POST"])
+def add():
+    username = request.form["username"]
+    email = request.form["email"]
+    password = request.form["password"]
+    mfa = request.form["mfa"]
+
+    services.create_account(username=username, email=email, password=password, mfa=mfa)
+    return redirect("/")
 
 if __name__ == "__main__":
     app.run(debug=True)

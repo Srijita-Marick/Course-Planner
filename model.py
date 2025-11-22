@@ -1,4 +1,4 @@
-from course_planner import db
+from extensions import db
 from datetime import datetime, timedelta
 
 #1. Account table
@@ -8,10 +8,10 @@ class Account(db.Model):
     username = db.Column(db.String(50), primary_key=True, unique=True, nullable=False)
     email = db.Column(db.String(120), primary_key=True, unique=True, nullable=False)
     password = db.Column(db.String(120), nullable=False)
-    mfa = db.Column(db.Boolean, default=False)
+    mfa = db.Column(db.String(120), nullable=True) # For testing, it is string
 
-    admin = db.relationship("SystemAdmin", back_populates="Account", uselist=False, cascade="all, delete-orphan")
-    student = db.relationship("Student", back_populates="Account", uselist=False, cascade="all, delete-orphan")
+    admin = db.relationship("SystemAdmin", back_populates="accounts", uselist=False, cascade="all, delete-orphan")
+    students = db.relationship("Student", back_populates="accounts", uselist=False, cascade="all, delete-orphan")
 
 #2. System_Admin table
 class SystemAdmin(db.Model):
@@ -21,7 +21,7 @@ class SystemAdmin(db.Model):
     admin_name = db.Column(db.String(120), nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
 
-    account = db.relationship("Account", back_populates="SystemAdmin")
+    accounts = db.relationship("Account", back_populates="admin")
 
 #3. Student table
 class Student(db.Model):
@@ -34,8 +34,8 @@ class Student(db.Model):
     degree = db.Column(db.String(120), nullable=False)
     year_of_study = db.Column(db.Integer, nullable=False)
 
-    account = db.relationship("Account", back_populates="Student")
-    registrations = db.relationship("Registered_in", back_populates="Student", cascade="all, delete-orphan", lazy=True)
+    accounts = db.relationship("Account", back_populates="students")
+    registrations = db.relationship("Registered_in", back_populates="students", cascade="all, delete-orphan", lazy=True)
 
 #4. Course table
 class Course(db.Model):
@@ -48,7 +48,7 @@ class Course(db.Model):
     antirequisite = db.Column(db.String(120), nullable=True)
     # credits = db.Column(db.Integer, nullable=False)                 #added credits, not in relational schema
 
-    sections = db.relationship("Section", back_populates="Course", cascade="all, delete-orphan", lazy=True)
+    sections = db.relationship("Section", back_populates="courses", cascade="all, delete-orphan", lazy=True)
 
 #5. Room table
 class Room(db.Model):
@@ -58,8 +58,8 @@ class Room(db.Model):
     building = db.Column(db.String(100), nullable=False)
     capacity =db.Column(db.Integer, nullable=False)
 
-    held_in = db.relationship("Held_in", back_populates="Room", cascade="all, delete-orphan", lazy=True)
-    section = db.relationship("Section", back_populates="Room", cascade="all, delete-orphan", lazy=True)
+    held_in = db.relationship("Held_in", back_populates="rooms", cascade="all, delete-orphan", lazy=True)
+    sections = db.relationship("Section", back_populates="rooms", cascade="all, delete-orphan", lazy=True)
 
 #6. Section table
 class Section(db.Model):
@@ -72,10 +72,11 @@ class Section(db.Model):
     instructor = db.Column(db.String(120), nullable=False)
     room_number = db.Column(db.String(100), db.ForeignKey("ROOM.room_number"), nullable=False)
 
-    course = db.relationship("Course", back_populates="sections")
-    slot = db.relationship("TimeSlot", back_populates="sections")
-    room = db.relationship("Room", back_populates="sections")
-    registrations = db.relationship("RegisteredIn", back_populates="section", cascade="all, delete-orphan")
+    courses = db.relationship("Course", back_populates="sections")
+    slots = db.relationship("Time_slot", back_populates="sections")
+    rooms = db.relationship("Room", back_populates="sections")
+    registrations = db.relationship("Registered_in", back_populates="sections", cascade="all, delete-orphan")
+    held_in = db.relationship("Held_in", back_populates="sections", cascade="all, delete-orphan")
 
 #7. Time Slot table
 class Time_slot(db.Model):
@@ -85,20 +86,20 @@ class Time_slot(db.Model):
     day = db.Column(db.String(10), nullable=False)
     time = db.Column(db.String(10), nullable=False)
 
-    held_in = db.relationship("Held_in", back_populates="Time_slot", lazy=True)
-    section = db.relationship("Section", back_populates="Time_slot", lazy=True)
+    held_in = db.relationship("Held_in", back_populates="slots", lazy=True)
+    sections = db.relationship("Section", back_populates="slots", lazy=True)
 
 #8. Registered In Table
 class Registered_in(db.Model):
     __tablename__ = "REGISTERED_IN"
 
     student_id = db.Column(db.Integer, db.ForeignKey('STUDENT.student_id'), nullable=False, primary_key=True)
-    section_id = db.Coulmn(db.Integer, db.ForeignKey('SECTION.section_id'), nullable=False, primary_key=True)
+    section_id = db.Column(db.Integer, db.ForeignKey('SECTION.section_id'), nullable=False, primary_key=True)
     section_id = db.Column(db.Integer, db.ForeignKey('SECTION.section_id'), nullable=False)
     status = db.Column(db.String(50), nullable=False)
 
-    student = db.relationship("Student", back_populates="registrations")
-    section = db.relationship("Section", back_populates="registrations")
+    students = db.relationship("Student", back_populates="registrations")
+    sections = db.relationship("Section", back_populates="registrations")
 
 #9. Held In Table
 class Held_in(db.Model):
@@ -108,6 +109,6 @@ class Held_in(db.Model):
     room_number = db.Column(db.Integer, db.ForeignKey('ROOM.room_number'), nullable=False, primary_key=True)
     slot_id = db.Column(db.Integer, db.ForeignKey('TIME_SLOT.slot_id'), nullable=False, primary_key=True)
 
-    section = db.relationship("Section", back_populates="Held_in", lazy=True)
-    room = db.relationship("Room", back_populates="Held_in", lazy=True)
-    slot = db.relationship("Time_slot", back_populates="Held_in", lazy=True)
+    sections = db.relationship("Section", back_populates="held_in", lazy=True)
+    rooms = db.relationship("Room", back_populates="held_in", lazy=True)
+    slots = db.relationship("Time_slot", back_populates="held_in", lazy=True)

@@ -1,4 +1,4 @@
-from model import ( db,SystemAdmin, Account, Student, Course, Section, time_slot, Room)
+from model import ( db,SystemAdmin, Account, Student, Course, Section, Time_slot, Room)
 
 # SystemAdmin
 def create_system_admin(admin_name, email, role = 'admin'):
@@ -13,7 +13,7 @@ def get_system_admin_by_email(email):
 
 # Account
 def create_account(username, email, password, mfa=False, admin_id=None):
-    account = Account(username=username, email=email,password=password, mfa=mfa, admin_id=admin_id,)
+    account = Account(username=username, email=email,password=password, mfa=mfa)
     db.session.add(account)
     db.session.commit()
     return account
