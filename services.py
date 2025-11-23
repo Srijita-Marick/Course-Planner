@@ -84,9 +84,6 @@ def get_course_by_name(name_substring):
 def get_all_courses():
     return Course.query.all()
 
-def list_enrolled_courses(student_id):
-    courses = Course.query.filter_by(student_id=student_id).all()
-
 # Section
 def create_section(section_id, course_code, slot_id, capacity, instructor, room_number):
     section = Section(section_id=section_id, course_code=course_code, slot_id=slot_id, capacity=capacity, instructor=instructor, room_number=room_number)

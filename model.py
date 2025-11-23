@@ -38,6 +38,7 @@ class Student(db.Model):
 
     accounts = db.relationship("Account", foreign_keys=[username], back_populates="students")
     registrations = db.relationship("Registered_in", back_populates="students", cascade="all, delete-orphan", lazy=True)
+    student_history = db.relationship("Course_history", back_populates="id", cascade="all, delete-orphan", lazy=True)
 
 #4. Course table
 class Course(db.Model):
@@ -51,6 +52,7 @@ class Course(db.Model):
     # credits = db.Column(db.Integer, nullable=False)                 #added credits, not in relational schema
 
     sections = db.relationship("Section", back_populates="courses", cascade="all, delete-orphan", lazy=True)
+    course_history = db.relationship("Course_history", back_populates="code", cascade="all, delete-orphan", lazy=True)
 
 #5. Room table
 class Room(db.Model):
@@ -74,7 +76,18 @@ class Time_slot(db.Model):
     held_in = db.relationship("Held_in", back_populates="slots", lazy=True)
     sections = db.relationship("Section", back_populates="slots", lazy=True)
 
-#7. Section table
+#7. Course_history Table
+class Course_history(db.Model):
+    __tablename__ = "COURSE_HISTORY"
+
+    student_id = db.Column(db.Integer, db.ForeignKey('STUDENT.student_id'), primary_key=True, nullable=False)
+    course_code = db.Column(db.String(200), db.ForeignKey('COURSE.course_code'), primary_key=True, nullable=False)
+    grade = db.Column(db.String(200), nullable=False)
+
+    id = db.relationship("Student", foreign_keys=[student_id], back_populates="student_history")
+    code = db.relationship("Course", foreign_keys=[course_code], back_populates="course_history")
+
+#8. Section table
 class Section(db.Model):
     __tablename__ = "SECTION"
 
@@ -91,7 +104,7 @@ class Section(db.Model):
     registrations = db.relationship("Registered_in", back_populates="sections", cascade="all, delete-orphan")
     held_in = db.relationship("Held_in", back_populates="sections", cascade="all, delete-orphan")
 
-#8. Registered In Table
+#9. Registered In Table
 class Registered_in(db.Model):
     __tablename__ = "REGISTERED_IN"
 
@@ -102,7 +115,7 @@ class Registered_in(db.Model):
     students = db.relationship("Student", back_populates="registrations")
     sections = db.relationship("Section", back_populates="registrations")
 
-#9. Held In Table
+#10. Held In Table
 class Held_in(db.Model):
     __tablename__ = "HELD_IN"
 

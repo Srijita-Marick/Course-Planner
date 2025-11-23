@@ -15,7 +15,8 @@ INSERT INTO ACCOUNT (username, email, password, mfa) VALUES
 ('neonbyte', 'neonbyte@proton.me', 'matrixroad55', ''),
 ('emilia', 'emilia@hotmail.com', 'moonleaf001', ''),
 ('orbitron', 'orbitron@gmail.com', 'sunsetpass42', ''),
-('carlos', 'carlos@mail.com', 'crystalfox10', '');
+('carlos', 'carlos@mail.com', 'crystalfox10', ''),
+('new', 'new@gmail.com', 'new123', '');
 
 CREATE TABLE IF NOT EXISTS SYSTEM_ADMIN (
     username VARCHAR(50) PRIMARY KEY NOT NULL UNIQUE,
@@ -63,7 +64,7 @@ INSERT INTO COURSE (course_code, course_name, course_description, prerequisite, 
 ('MATH235', 'Linear Algebra', '', '', ''),
 ('COMP201', 'Intro to Python', '', '', ''),
 ('COMP203', 'Intro to Java', '', 'COMP201', ''),
-('COMP215', 'Discrete Math I', '', 'COMP201', ''),
+('COMP215', 'Discrete Math I', '', '', ''),
 ('COMP301', 'Data Structures', '', 'COMP203,COMP215', ''),
 ('COMP315', 'Discrete Math II', '', 'COMP215', ''),
 ('COMP325', 'Software Engineering', '', 'COMP301', ''),
@@ -113,6 +114,59 @@ INSERT INTO TIME_SLOT (slot_id, day, time) VALUES
 (11, 'TTH', '13:30'),
 (12, 'TTH', '15:00');
 
+CREATE TABLE IF NOT EXISTS COURSE_HISTORY ( -- We can add year and semester later
+    student_id INT NOT NULL,
+    course_code VARCHAR(10) NOT NULL,
+    grade   VARCHAR(10) NOT NULL,
+    PRIMARY KEY (student_id, course_code),
+    FOREIGN KEY (student_id) REFERENCES STUDENT(student_id),
+    FOREIGN KEY (course_code) REFERENCES COURSE(course_code)
+);
+
+INSERT INTO COURSE_HISTORY (student_id, course_code, grade) VALUES
+(10110000, 'MATH225', 'W'),
+
+(10110001, 'COMP201', 'A-'),
+(10110001, 'COMP203', 'B+'),
+(10110001, 'COMP215', 'B'),
+(10110001, 'COMP301', 'A'),
+(10110001, 'COMP325', 'B-'),
+(10110001, 'COMP349', 'A'),
+(10110001, 'COMP404', 'W'),
+(10110001, 'COMP489', 'A-'),
+
+(10110010, 'COMP201', 'A'),
+(10110010, 'COMP203', 'A-'),
+(10110010, 'COMP215', 'B+'),
+(10110010, 'COMP301', 'B'),
+(10110010, 'COMP315', 'W'),
+
+(10110011, 'COMP201', 'A'),
+(10110011, 'COMP203', 'B+'),
+(10110011, 'COMP215', 'A-'),
+(10110011, 'COMP301', 'A'),
+(10110011, 'COMP315', 'B'),
+
+(10110100, 'COMP201', 'A'),
+
+(10110101, 'COMP201', 'A-'),
+(10110101, 'COMP203', 'B'),
+(10110101, 'COMP215', 'A'),
+(10110101, 'COMP301', 'W'),
+
+(10110110, 'COMP201', 'B'),
+(10110110, 'COMP203', 'A'),
+(10110110, 'COMP215', 'B+'),
+(10110110, 'COMP301', 'A-'),
+(10110110, 'COMP325', 'A'),
+
+(10110111, 'COMP201', 'A'),
+(10110111, 'COMP203', 'B'),
+(10110111, 'COMP215', 'A-'),
+(10110111, 'COMP301', 'B+'),
+(10110111, 'COMP325', 'A'),
+(10110111, 'MATH235', 'A-');
+
 CREATE TABLE IF NOT EXISTS SECTION (
     section_id  INT PRIMARY KEY,
     course_code VARCHAR(10) NOT NULL,
@@ -125,7 +179,7 @@ CREATE TABLE IF NOT EXISTS SECTION (
     FOREIGN KEY (room_number) REFERENCES ROOM(room_number)
 );
 
-INSERT INTO SECTION (section_id, course_code, slot_id, capacity, instructor, room_number) VALUES
+INSERT INTO SECTION (section_id, course_code, slot_id, capacity, instructor, room_number) VALUES -- Can add Tutorial later
 (1, 'MATH225', 1, 160, 'Dr. Newton', 'ABC123'),
 (2, 'MATH225', 8, 80, 'Dr. Lambert', 'CSK223'),
 (3, 'MATH235', 2, 120, 'Dr. Euler', 'NGH142'),
@@ -154,7 +208,7 @@ INSERT INTO SECTION (section_id, course_code, slot_id, capacity, instructor, roo
 (26, 'COMP478', 3, 250, 'Dr. Patterson', 'MMB112'),    -- CONFLICT with COMP215 & COMP301 Slot 3
 (27, 'COMP555', 11, 250, 'Dr. Stallman', 'MMB112');    -- CONFLICT with COMP203 & MATH335 Slot 11
 
-CREATE TABLE registered_in (
+CREATE TABLE REGISTERED_IN (
     student_id INT NOT NULL,
     section_id INT NOT NULL,
     status VARCHAR(20) DEFAULT 'enrolled',
@@ -163,7 +217,7 @@ CREATE TABLE registered_in (
     FOREIGN KEY (section_id) REFERENCES section(section_id)
 );
 
-INSERT INTO REGISTERED_IN (student_id, section_id, status) VALUES
+INSERT INTO REGISTERED_IN (student_id, section_id, status) VALUES -- Can add year and semester later
 (10110000, 1, 'enrolled'),
 (10110000, 5, 'enrolled'),
 (10110000, 9, 'enrolled'),

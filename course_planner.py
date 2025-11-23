@@ -44,8 +44,8 @@ def login():
     password = request.form["password"]
 
     account = services.login_account(username=username, password=password)
-    session["username"] = account.username
     if account:
+        session["username"] = account.username
         flash("Login successful!")  # success message
         return redirect("/")
     else:
