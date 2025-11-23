@@ -1,5 +1,5 @@
 import os
-from flask import Flask, render_template, url_for, flash, redirect, request
+from flask import Flask, render_template, flash, redirect, request, session
 from dotenv import load_dotenv
 import services
 from extensions import db, migrate
@@ -43,13 +43,18 @@ def login():
     username = request.form["username"]
     password = request.form["password"]
 
-    result = services.login_account(username=username, password=password)
-    if result:
+    account = services.login_account(username=username, password=password)
+    session["username"] = account.username
+    if account:
         flash("Login successful!")  # success message
         return redirect("/")
     else:
         flash("Invalid username or password")  # error message
         return redirect("/")
+
+def sign_out():
+    session["username"] = None
+    return redirect("/login")
 
 if __name__ == "__main__":
     app.run(debug=True)

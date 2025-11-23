@@ -10,7 +10,6 @@ def create_system_admin(admin_name, email, role = 'admin'):
 def get_system_admin_by_email(email):
     return SystemAdmin.query.filter_by(email=email).first()
 
-
 # Account
 def create_account(username, email, password, mfa=False, admin_id=None):
     account = Account(username=username, email=email,password=password, mfa=mfa)
@@ -30,14 +29,21 @@ def login_account(username, password):
         return account
     return None
 
-def reset_account_password(username, new_password):
-    account = get_account_by_email(email)
+def reset_account_password_by_username(username, new_password):
+    account = get_account_by_username(username)
     if account:
         account.password = new_password
         db.session.commit()
         return account
     return None
 
+def reset_account_password_by_email(email, new_password):
+    account = get_account_by_email(email)
+    if account:
+        account.password = new_password
+        db.session.commit()
+        return account
+    return None
 
 # Student
 def create_student(username, student_id, name, email, degree, year_of_study):
@@ -60,8 +66,6 @@ def get_student_ucid(student_id):
     student = get_student_by_id(student_id)
     return student_id
 
-
-
 # Course
 def create_course(course_code, course_name, course_description=None, prerequisite=None, antirequisite=None):
     course = Course(course_code=course_code, course_name=course_name, course_description=course_description, 
@@ -80,6 +84,8 @@ def get_course_by_name(name_substring):
 def get_all_courses():
     return Course.query.all()
 
+def list_enrolled_courses(student_id):
+    courses = Course.query.filter_by(student_id=student_id).all()
 
 # Section
 def create_section(section_id, course_code, slot_id, capacity, instructor, room_number):
