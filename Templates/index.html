@@ -20,5 +20,10 @@
     {% for acc in accounts %}
         <p>{{ acc.username }} — {{ acc.email }}</p>
     {% endfor %}
+
+    <h2>Courses Taken and Grades</h2>
+    {% for course in courses %}
+        <p>{{ course.course_code }} — {{ course.grade }}</p>
+    {% endfor %}
 </body>
 </html>

@@ -46,11 +46,22 @@ def login():
     account = services.login_account(username=username, password=password)
     if account:
         session["username"] = account.username
+        show_courses_taken()
         flash("Login successful!")  # success message
-        return redirect("/")
+        return redirect("/home")
     else:
         flash("Invalid username or password")  # error message
         return redirect("/")
+
+@app.route("/home")
+def show_courses_taken():
+    username = session["username"]
+    student = services.get_student_by_username(username=username)
+    student_id = student.student_id
+    if username:
+        courses = services.get_courses_taken(student_id=student_id)
+        return render_template("index.html", courses=courses)
+    return None
 
 def sign_out():
     session["username"] = None

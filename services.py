@@ -1,4 +1,4 @@
-from model import ( db,SystemAdmin, Account, Student, Course, Section, Time_slot, Room)
+from model import ( db,SystemAdmin, Account, Student, Course, Section, Course_history, Time_slot, Room)
 
 # SystemAdmin
 def create_system_admin(admin_name, email, role = 'admin'):
@@ -96,3 +96,6 @@ def get_section_by_id(section_id):
 
 def get_sections_by_course_code(course_code):
     return Section.query.filter_by(course_code=course_code).all()
+
+def get_courses_taken(student_id):
+    return Course_history.query.filter_by(student_id=student_id).all()
