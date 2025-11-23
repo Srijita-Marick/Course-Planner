@@ -1,10 +1,77 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+{% extends "layout.html" %}
+{% block content %}
 
-</body>
-</html>
+<style>
+    /* Top navigation */
+    .top-nav {
+        width: 100%;
+        padding: 15px 5px;
+        border-bottom: 1px solid #ccc;
+        font-size: 18px;
+        text-align: right;
+    }
+
+    .top-nav a {
+        text-decoration: none;
+        font-weight: bold;
+        color: #000;
+    }
+
+    /* Welcome section */
+    .welcome-box {
+        margin-top: 50px;
+        max-width: 700px;
+    }
+
+    .welcome-box h1 {
+        margin: 0;
+    }
+
+    /* Buttons */
+    .button-row {
+        margin-top: 25px;
+    }
+
+    .btn {
+        display: inline-block;
+        padding: 10px 18px;
+        background-color: #004c2c;
+        color: white;
+        font-weight: bold;
+        border-radius: 6px;
+        text-decoration: none;
+        margin-right: 10px;
+    }
+
+    .btn:hover {
+        background-color: #00693f;
+    }
+</style>
+
+<!-- Navigation -->
+<div class="top-nav">
+    <a href="{{ url_for('about') }}">About</a>
+</div>
+
+<!-- Page Content -->
+<div class="welcome-box">
+    <h1 style="font-size: 50px;">Welcome to</h1>
+    <h1 style="font-size: 85px; font-weight: 500;">Course Planner :)</h1>
+
+    <p style="margin-top: 20px; font-size: 19px;">
+        Plan your degree with ease using a single, organized dashboard.
+        See course requirements, explore degree paths, and map out each semester confidently.
+    </p>
+
+    <!-- Buttons for signup and login -->
+    <div class="button-row">
+        <a href="{{ url_for('signup') }}" class="btn">Sign Up</a>
+        <a href="{{ url_for('login') }}" class="btn">Login</a>
+    </div>
+
+    <p style="color: #777; margin-top: 170px;">
+        Created by Srijita Marick, Saw Daniel Aung Khant Moe, Hasanveer Kaur & Sharon Wong
+    </p>
+</div>
+{% endblock %}
+
