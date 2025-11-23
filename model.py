@@ -6,7 +6,7 @@ class Account(db.Model):
     __tablename__ = "ACCOUNT"
 
     username = db.Column(db.String(50), primary_key=True, unique=True, nullable=False)
-    email = db.Column(db.String(100), primary_key=True, unique=True, nullable=False)
+    email = db.Column(db.String(100), unique=True, nullable=False)
     password = db.Column(db.String(255), nullable=False)
     mfa = db.Column(db.String(100), nullable=True) # For testing, it is string
 
@@ -30,7 +30,7 @@ class Student(db.Model):
     __tablename__ = "STUDENT"
 
     username = db.Column(db.String(50), db.ForeignKey('ACCOUNT.username'), primary_key=True, unique=True, nullable=False)
-    student_id = db.Column(db.Integer, primary_key=True, unique=True, nullable=False)
+    student_id = db.Column(db.Integer, unique=True, nullable=False)
     name = db.Column(db.String(100), nullable=False)
     email = db.Column(db.String(100), db.ForeignKey('ACCOUNT.email'), unique=True, nullable=False)
     degree = db.Column(db.String(100), nullable=False)
@@ -107,8 +107,8 @@ class Held_in(db.Model):
     __tablename__ = "HELD_IN"
 
     section_id = db.Column(db.Integer, db.ForeignKey('SECTION.section_id'), nullable=False, primary_key=True)
-    room_number = db.Column(db.String(100), db.ForeignKey('ROOM.room_number'), nullable=False, primary_key=True)
-    slot_id = db.Column(db.Integer, db.ForeignKey('TIME_SLOT.slot_id'), nullable=False, primary_key=True)
+    room_number = db.Column(db.String(100), db.ForeignKey('ROOM.room_number'), nullable=False)
+    slot_id = db.Column(db.Integer, db.ForeignKey('TIME_SLOT.slot_id'), nullable=False)
 
     sections = db.relationship("Section", back_populates="held_in", lazy=True)
     rooms = db.relationship("Room", back_populates="held_in", lazy=True)

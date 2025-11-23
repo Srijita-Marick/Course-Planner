@@ -13,7 +13,8 @@ connection = pymysql.connect(
     password=os.getenv("DB_PASSWORD", ""))
 
 cursor = connection.cursor()
-cursor.execute("CREATE DATABASE IF NOT EXISTS courseplannerdatabase")
+cursor.execute("DROP DATABASE IF EXISTS courseplannerdatabase")
+cursor.execute("CREATE DATABASE courseplannerdatabase")
 cursor.execute("USE courseplannerdatabase")
 
 for command in sql_commands.split(';'):
