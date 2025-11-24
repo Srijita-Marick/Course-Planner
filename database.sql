@@ -172,6 +172,7 @@ CREATE TABLE IF NOT EXISTS SECTION (
     course_code VARCHAR(10) NOT NULL,
     slot_id INT NOT NULL,
     capacity INT NOT NULL,
+    current_student_number INT NOT NULL,
     instructor VARCHAR(100) NOT NULL,
     room_number VARCHAR(100) NOT NULL,
     FOREIGN KEY (course_code) REFERENCES COURSE(course_code) ON DELETE CASCADE,
@@ -179,34 +180,34 @@ CREATE TABLE IF NOT EXISTS SECTION (
     FOREIGN KEY (room_number) REFERENCES ROOM(room_number)
 );
 
-INSERT INTO SECTION (section_id, course_code, slot_id, capacity, instructor, room_number) VALUES -- Can add Tutorial later
-(1, 'MATH225', 1, 160, 'Dr. Newton', 'ABC123'),
-(2, 'MATH225', 8, 80, 'Dr. Lambert', 'CSK223'),
-(3, 'MATH235', 2, 120, 'Dr. Euler', 'NGH142'),
-(4, 'MATH235', 9, 160, 'Dr. Hilbert', 'ABC123'),
-(5, 'COMP201', 1, 50, 'Prof. Ada', 'SUO302'),         -- CONFLICT with MATH225 Slot 1
-(6, 'COMP201', 10, 250, 'Prof. Grace', 'MMB112'),
-(7, 'COMP203', 2, 80, 'Prof. Turing', 'CSK223'),       -- CONFLICT with MATH235 Slot 2
-(8, 'COMP203', 11, 120, 'Prof. Hopper', 'NGH142'),
-(9, 'COMP215', 3, 250, 'Prof. Shannon', 'MMB112'),
-(10, 'COMP215', 12, 160, 'Prof. Knuth', 'ABC123'),
-(11, 'COMP301', 3, 80, 'Prof. Linus', 'CSK223'),       -- CONFLICT with COMP215 Slot 3
-(12, 'COMP301', 9, 120, 'Prof. Lovelace', 'NGH142'),   -- CONFLICT with MATH235 Slot 9
-(13, 'COMP315', 4, 250, 'Dr. Chomsky', 'MMB112'),
-(14, 'COMP315', 8, 160, 'Dr. Hamming', 'ABC123'),
-(15, 'COMP325', 5, 80, 'Dr. Brooks', 'CSK223'),
-(16, 'COMP325', 10, 250, 'Dr. Beck', 'MMB112'),
-(17, 'MATH335', 5, 120, 'Dr. Gauss', 'NGH142'),       -- CONFLICT with COMP325 Slot 5
-(18, 'MATH335', 11, 80, 'Dr. Pascal', 'CSK223'),
-(19, 'COMP349', 6, 160, 'Dr. Schneier', 'ABC123'),
-(20, 'COMP378', 6, 120, 'Dr. LeCun', 'NGH142'),        -- SLOT CONFLICT w/ COMP349
-(21, 'COMP425', 7, 250, 'Dr. Sommerville', 'MMB112'),
-(22, 'COMP467', 12, 120, 'Dr. Date', 'NGH142'),        -- CONFLICT with COMP215 Slot 12
-(23, 'COMP429', 4, 50, 'Dr. Bezos', 'SUO302'),         -- CONFLICT with COMP315 Slot 4
-(24, 'COMP404', 2, 160, 'Dr. Cerf', 'ABC123'),         -- CONFLICT with COMP203 Slot 2
-(25, 'COMP489', 10, 120, 'Dr. Torvalds', 'NGH142'),    -- CONFLICT with COMP201 Slot 10
-(26, 'COMP478', 3, 250, 'Dr. Patterson', 'MMB112'),    -- CONFLICT with COMP215 & COMP301 Slot 3
-(27, 'COMP555', 11, 250, 'Dr. Stallman', 'MMB112');    -- CONFLICT with COMP203 & MATH335 Slot 11
+INSERT INTO SECTION (section_id, course_code, slot_id, capacity, current_student_number, instructor, room_number) VALUES -- Can add Tutorial later
+(1, 'MATH225', 1, 160, 100,'Dr. Newton', 'ABC123'),
+(2, 'MATH225', 8, 80, 75,'Dr. Lambert', 'CSK223'),
+(3, 'MATH235', 2, 120, 118,'Dr. Euler', 'NGH142'),
+(4, 'MATH235', 9, 160, 140,'Dr. Hilbert', 'ABC123'),
+(5, 'COMP201', 1, 50, 49,'Prof. Ada', 'SUO302'),         -- CONFLICT with MATH225 Slot 1
+(6, 'COMP201', 10, 250, 225,'Prof. Grace', 'MMB112'),
+(7, 'COMP203', 2, 80, 30,'Prof. Turing', 'CSK223'),       -- CONFLICT with MATH235 Slot 2
+(8, 'COMP203', 11, 120, 97, 'Prof. Hopper', 'NGH142'),
+(9, 'COMP215', 3, 250, 238, 'Prof. Shannon', 'MMB112'),
+(10, 'COMP215', 12, 160, 160, 'Prof. Knuth', 'ABC123'),
+(11, 'COMP301', 3, 80, 80,'Prof. Linus', 'CSK223'),       -- CONFLICT with COMP215 Slot 3
+(12, 'COMP301', 9, 120, 110,'Prof. Lovelace', 'NGH142'),   -- CONFLICT with MATH235 Slot 9
+(13, 'COMP315', 4, 250, 210, 'Dr. Chomsky', 'MMB112'),
+(14, 'COMP315', 8, 160, 120,'Dr. Hamming', 'ABC123'),
+(15, 'COMP325', 5, 80, 70,'Dr. Brooks', 'CSK223'),
+(16, 'COMP325', 10, 250, 236,'Dr. Beck', 'MMB112'),
+(17, 'MATH335', 5, 120, 113, 'Dr. Gauss', 'NGH142'),       -- CONFLICT with COMP325 Slot 5
+(18, 'MATH335', 11, 80,70, 'Dr. Pascal', 'CSK223'),
+(19, 'COMP349', 6, 160, 130,'Dr. Schneier', 'ABC123'),
+(20, 'COMP378', 6, 120, 114,'Dr. LeCun', 'NGH142'),        -- SLOT CONFLICT w/ COMP349
+(21, 'COMP425', 7, 250, 239, 'Dr. Sommerville', 'MMB112'),
+(22, 'COMP467', 12, 120, 83,'Dr. Date', 'NGH142'),        -- CONFLICT with COMP215 Slot 12
+(23, 'COMP429', 4, 50, 20,'Dr. Bezos', 'SUO302'),         -- CONFLICT with COMP315 Slot 4
+(24, 'COMP404', 2, 160, 140,'Dr. Cerf', 'ABC123'),         -- CONFLICT with COMP203 Slot 2
+(25, 'COMP489', 10, 120, 80, 'Dr. Torvalds', 'NGH142'),    -- CONFLICT with COMP201 Slot 10
+(26, 'COMP478', 3, 250, 230,'Dr. Patterson', 'MMB112'),    -- CONFLICT with COMP215 & COMP301 Slot 3
+(27, 'COMP555', 11, 250, 224,'Dr. Stallman', 'MMB112');    -- CONFLICT with COMP203 & MATH335 Slot 11
 
 CREATE TABLE REGISTERED_IN (
     student_id INT NOT NULL,

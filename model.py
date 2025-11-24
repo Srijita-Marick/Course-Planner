@@ -95,6 +95,7 @@ class Section(db.Model):
     course_code = db.Column(db.String(10), db.ForeignKey('COURSE.course_code'), nullable=False)
     slot_id = db.Column(db.Integer, db.ForeignKey("TIME_SLOT.slot_id"), nullable=False)
     capacity = db.Column(db.Integer, nullable=False)
+    current_student_number = db.Column(db.Integer, nullable=False)
     instructor = db.Column(db.String(100), nullable=False)
     room_number = db.Column(db.String(100), db.ForeignKey("ROOM.room_number"), nullable=False)
 
