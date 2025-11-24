@@ -1,4 +1,4 @@
-from model import ( db,SystemAdmin, Account, Student, Course, Section, Course_history, Time_slot, Room)
+from model import (db, SystemAdmin, Account, Student, Course, Section, Course_history, Time_slot, Room, Registered_in)
 
 # SystemAdmin
 def create_system_admin(admin_name, email, role = 'admin'):
@@ -99,3 +99,50 @@ def get_sections_by_course_code(course_code):
 
 def get_courses_taken(student_id):
     return Course_history.query.filter_by(student_id=student_id).all()
+
+def create_list_of_enrolled_courses(student_id):
+    result = (
+        db.session.query(
+            Course.course_name,
+            Course.course_description,
+            Course.prerequisite,
+            Course.antirequisite,
+            Section.course_code,
+            Section.instructor,
+            Section.room_number,
+            Registered_in.section_id,
+            Time_slot.day,
+            Time_slot.time
+        )
+        .join(Section, Registered_in.section_id==Section.section_id)
+        .join(Course, Section.course_code==Course.course_code)
+        .join(Time_slot, Section.slot_id==Time_slot.slot_id)
+        .filter(Registered_in.student_id==student_id)
+        .filter(Registered_in.status=='enrolled')
+        .all()
+    )
+    return result
+
+def create_list_of_waitlisted_courses(student_id):
+    result = (
+        db.session.query(
+            Course.course_name,
+            Course.course_description,
+            Course.prerequisite,
+            Course.antirequisite,
+            Section.course_code,
+            Section.instructor,
+            Section.room_number,
+            Registered_in.section_id,
+            Time_slot.day,
+            Time_slot.time
+        )
+        .join(Section, Registered_in.section_id==Section.section_id)
+        .join(Course, Section.course_code==Course.course_code)
+        .join(Time_slot, Section.slot_id==Time_slot.slot_id)
+        .filter(Registered_in.student_id==student_id)
+        .filter(Registered_in.status=='waitlisted')
+        .all()
+    )
+    return result
+

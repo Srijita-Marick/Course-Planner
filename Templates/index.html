@@ -21,9 +21,14 @@
         <p>{{ acc.username }} — {{ acc.email }}</p>
     {% endfor %}
 
-    <h2>Courses Taken and Grades</h2>
+    <h2>Courses Enrolled</h2>
     {% for course in courses %}
-        <p>{{ course.course_code }} — {{ course.grade }}</p>
+        <p>{{ course.course_code }} | {{ course.course_name }} | {{ course.instructor }} | {{ course.room_number }} | {{ course.section_id }} | {{ course.time }} | {{ course.day }} </p>
+    {% endfor %}
+
+    <h2>Courses Taken and Grades</h2>
+    {% for hist in history %}
+        <p>{{ hist.course_code }} — {{ hist.grade }}</p>
     {% endfor %}
 </body>
 </html>

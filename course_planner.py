@@ -46,7 +46,7 @@ def login():
     account = services.login_account(username=username, password=password)
     if account:
         session["username"] = account.username
-        show_courses_taken()
+        show_courses_enrolled()
         flash("Login successful!")  # success message
         return redirect("/home")
     else:
@@ -54,13 +54,14 @@ def login():
         return redirect("/")
 
 @app.route("/home")
-def show_courses_taken():
+def show_courses_enrolled():
     username = session["username"]
     student = services.get_student_by_username(username=username)
     student_id = student.student_id
-    if username:
-        courses = services.get_courses_taken(student_id=student_id)
-        return render_template("index.html", courses=courses)
+    if student_id:
+        courses = services.create_list_of_enrolled_courses(student_id=student_id)
+        history = services.get_courses_taken(student_id=student_id)
+        return render_template("index.html", courses=courses, history=history)
     return None
 
 def sign_out():
