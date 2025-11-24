@@ -22,6 +22,10 @@ def signup():
 def login():
     return render_template("login.html", title="Login")
 
+@app.route("/mfa")
+def mfa():
+    return render_template("mfa.html", title="MFA")
+
 
 @app.route("/home")
 def home():
