@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS STUDENT (
 );
 
 INSERT INTO STUDENT (username, student_id, name, email, degree, year_of_study) VALUES
-('alex', 10110000, 'Alexander Smith', 'alex@mail.com', 'Computer Science', 1),
+('daniel', 10110000, 'Daniel Smith', 'aungkhantmoeets2@gmail.com', 'Computer Science', 1),
 ('maria', 10110001, 'Maria Perez', 'maria@outlook.com', 'Computer Science', 4),
 ('drake', 10110010, 'Drake Man', 'drake@gmail.com', 'Computer Science', 2),
 ('sierra', 10110011, 'Sierra Johnson', 'sierra@yahoo.com', 'Computer Science', 3),

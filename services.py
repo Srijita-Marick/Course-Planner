@@ -59,14 +59,6 @@ def get_student_by_username(username):
 def get_student_by_id(student_id):
     return Student.query.filter_by(student_id=student_id).first()
 
-def get_student_name(student_id):
-    student = get_student_by_id(student_id)
-    return student.name if student else None
-
-def get_student_ucid(student_id):
-    student = get_student_by_id(student_id)
-    return student_id
-
 # Course
 def create_course(course_code, course_name, course_description=None, prerequisite=None, antirequisite=None):
     course = Course(course_code=course_code, course_name=course_name, course_description=course_description, 
@@ -178,7 +170,8 @@ def create_list_of_enrolled_courses(student_id):
             Section.room_number,
             Registered_in.section_id,
             Time_slot.day,
-            Time_slot.time
+            Time_slot.start,
+            Time_slot.end
         )
         .join(Section, Registered_in.section_id==Section.section_id)
         .join(Course, Section.course_code==Course.course_code)
@@ -201,7 +194,8 @@ def create_list_of_waitlisted_courses(student_id):
             Section.room_number,
             Registered_in.section_id,
             Time_slot.day,
-            Time_slot.time
+            Time_slot.start,
+            Time_slot.end
         )
         .join(Section, Registered_in.section_id==Section.section_id)
         .join(Course, Section.course_code==Course.course_code)
