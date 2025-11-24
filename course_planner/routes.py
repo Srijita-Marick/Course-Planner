@@ -1,6 +1,6 @@
-from flask import render_template
+from flask import render_template, request, session
 from course_planner import app
-
+import course_planner.services as services
 
 @app.route("/")
 @app.route("/welcome")
@@ -20,12 +20,24 @@ def signup():
 
 @app.route("/login")
 def login():
-    return render_template("login.html", title="Login")
+    render_template("login.html", title="Login")
+    username = request.form["username"]
+    password = request.form["password"]
+    log_in = services.login_account(username, password)
+    if log_in:
+        mfa(username)
+    else:
+        login()
 
 @app.route("/mfa")
-def mfa():
-    return render_template("mfa.html", title="MFA")
-
+def mfa(username):
+    render_template("mfa.html", title="MFA")
+    code = services.get_2fa_code(username)
+    input_code = request.form["mfa_code"]
+    if code == input_code:
+        home()
+    else:
+        mfa(username)
 
 @app.route("/home")
 def home():

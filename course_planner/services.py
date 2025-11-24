@@ -1,4 +1,4 @@
-from model import ( db,SystemAdmin, Account, Student, Course, Section, Course_history, Time_slot, Room, Registered_in)
+from course_planner.model import ( db,SystemAdmin, Account, Student, Course, Section, Course_history, Time_slot, Room, Registered_in)
 import smtplib
 from email.mime.text import MIMEText
 
