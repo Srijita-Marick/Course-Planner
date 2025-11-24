@@ -129,27 +129,27 @@ def add_course(student_id, section_id):
     registration = Registered_in(student_id=student_id, section_id=section_id, status=status)
     db.session.add(registration)
     db.session.commit()
-    return registration, msg
+    return msg
 
 # drop course
 def drop_course(student_id, section_id):
     registration = Registered_in.query.filter_by(student_id=student_id, section_id=section_id).first()
     if not registration:
-        return False, "Student is not registered in this section."
+        return "Student is not registered in this section."
 
     db.session.delete(registration)
     db.session.commit()
-    return registration, "Course successfully dropped."
+    return "Course successfully dropped."
 
 # withdraw course
 def withdraw_course(student_id, section_id):
     registration = Registered_in.query.filter_by(student_id=student_id, section_id=section_id).first()
     if not registration:
-        return False, "Student is not registered in this section."
+        return "Student is not registered in this section."
 
     section = Section.query.filter_by(section_id=section_id).first()
     if not section:
-        return False, "Section does not exist."
+        return "Section does not exist."
 
     course_code = section.course_code
 
@@ -163,7 +163,7 @@ def withdraw_course(student_id, section_id):
 
     db.session.delete(registration)
     db.session.commit()
-    return True, "Course successfully withdrawn."
+    return "Course successfully withdrawn."
 
 
 def create_list_of_enrolled_courses(student_id):

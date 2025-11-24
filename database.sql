@@ -183,7 +183,7 @@ CREATE TABLE IF NOT EXISTS SECTION (
 INSERT INTO SECTION (section_id, course_code, slot_id, capacity, current_student_number, instructor, room_number) VALUES -- Can add Tutorial later
 (1, 'MATH225', 1, 160, 100,'Dr. Newton', 'ABC123'),
 (2, 'MATH225', 8, 80, 75,'Dr. Lambert', 'CSK223'),
-(3, 'MATH235', 2, 120, 118,'Dr. Euler', 'NGH142'),
+(3, 'MATH235', 2, 120, 108,'Dr. Euler', 'NGH142'),
 (4, 'MATH235', 9, 160, 140,'Dr. Hilbert', 'ABC123'),
 (5, 'COMP201', 1, 50, 49,'Prof. Ada', 'SUO302'),         -- CONFLICT with MATH225 Slot 1
 (6, 'COMP201', 10, 250, 225,'Prof. Grace', 'MMB112'),
@@ -220,7 +220,7 @@ CREATE TABLE REGISTERED_IN (
 
 INSERT INTO REGISTERED_IN (student_id, section_id, status) VALUES -- Can add year and semester later
 (10110000, 1, 'enrolled'),
-(10110000, 5, 'enrolled'),
+(10110000, 6, 'enrolled'),
 (10110000, 9, 'enrolled'),
 
 (10110001, 21, 'enrolled'),

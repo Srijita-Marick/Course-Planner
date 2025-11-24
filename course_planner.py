@@ -26,7 +26,7 @@ with app.app_context():
 @app.route("/")
 def home():
     accounts = Account.query.all()
-    return render_template("index.html", accounts=accounts)
+    return render_template("index_2.html", accounts=accounts)
 
 @app.route("/add", methods=["POST"])
 def add():
@@ -37,6 +37,14 @@ def add():
 
     services.create_account(username=username, email=email, password=password, mfa=mfa)
     return redirect("/")
+
+@app.route("/add_course", methods=["POST"])
+def add_course():
+    section_id = request.form["section_id"]
+    msg = services.withdraw_course(10110000, section_id)
+    show_courses_enrolled()
+    flash(msg)  # success message
+    return redirect("/home")
 
 @app.route("/login", methods=["POST"])
 def login():
@@ -59,8 +67,8 @@ def show_courses_enrolled():
     student = services.get_student_by_username(username=username)
     student_id = student.student_id
     if student_id:
-        courses = services.create_list_of_enrolled_courses(student_id=student_id)
-        history = services.get_courses_taken(student_id=student_id)
+        courses = services.create_list_of_enrolled_courses(student_id=10110000)
+        history = services.get_courses_taken(student_id=10110000)
         return render_template("index.html", courses=courses, history=history)
     return None
 

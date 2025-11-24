@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <h2>Add course</h2>
+    <form action="/add_course" method="POST">
+        <input name="section_id" placeholder="Course Section ID" required>
+        <button type="submit">Submit</button>
+    </form>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for msg in messages %}
+                <p style="color:red;">{{ msg }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <h2>Stored Accounts</h2>
+    {% for acc in accounts %}
+        <p>{{ acc.username }} — {{ acc.email }}</p>
+    {% endfor %}
+
+    <h2>Courses Enrolled</h2>
+    {% for course in courses %}
+        <p>{{ course.course_code }} | {{ course.course_name }} | {{ course.instructor }} | {{ course.room_number }} | {{ course.section_id }} | {{ course.time }} | {{ course.day }} </p>
+    {% endfor %}
+</body>
+</html>
