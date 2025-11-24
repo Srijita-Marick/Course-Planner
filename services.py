@@ -165,6 +165,29 @@ def withdraw_course(student_id, section_id):
     db.session.commit()
     return "Course successfully withdrawn."
 
+# swap course
+def swap_course(student_id, old_section_id, new_section_id, allow_waitlist: bool = False):
+    if old_section_id == new_section_id:
+        return "Old and new section IDs cannot be the same."
+    
+    old_registration = Registered_in.query.filter_by(
+        student_id=student_id,
+        section_id=old_section_id
+    ).first()
+
+    if not old_registration:
+        return "Student is not registered in the old section."
+    
+    new_registration, msg = add_course(student_id=student_id, section_id=new_section_id, allow_waitlist=allow_waitlist) 
+
+    if not new_registration:
+        return f"Swap failed: {msg}"
+    
+    db.session.delete(old_registration)
+    db.session.commit()
+    return f"Swap successful: {msg}"
+
+
 
 def create_list_of_enrolled_courses(student_id):
     result = (
