@@ -1,27 +1,75 @@
 {% extends "layout.html" %}
-
 {% block content %}
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f7f7f7;
+    }
+
+    .content-section {
+        background-color: #fff;
+        padding: 5px 10px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        margin-top: 20px;
+        margin-bottom: 20px;
+    }
+
+    button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 20px;
+        background-color: #004c2c;
+        color: white;
+        font-weight: bold;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background-color: #00693f;
+    }
+
+    .scheduler-section {
+        margin-top: 20px;
+    }
+
+    th {
+        font-size: 1.2em;
+    }
+
+    td {
+        font-size: 1em;
+        min-height: 20px !important;
+        max-height: 20px !important;
+    }
+</style>
+
 <div class="container">
     <div class="row">
         <div class="col-md">
-            <div class="media row content-section">
-                <h1 class="account-heading">Hi, ABC!</h1>
-                <div class="col-md-4">
-                    <img class="rounded-circle account-img" src="default.jpeg">
+            <div class="row content-section">
+                <div class="col-md-5">
+                    <h1 class="account-heading" style="margin-bottom: 10px">Hi, ABC!</h1>
                 </div>
-                <div class="media-body col-md-8">
-                    <p class="text-secondary">123456789</p>
-                    <p class="text-secondary">Computer Science</p>
-                    <p class="text-secondary">3rd year</p>
+                <div class="col-md-7">
+                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">email@email.com</p>
+                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">123456789</p>
+                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">Computer Science</p>
+                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">3rd year</p>
                 </div>
             </div>
 
             <div class="text-center">
-                <button onclick="location.href='/planner'" type="button" class="btn-primary btn-lg" style="margin-top: 40px"> Plan Course</button>
+                <button onclick="location.href='/planner'"
+                        style="margin-top: 40px"> Plan Course
+                </button>
             </div>
         </div>
         <div class="col-md">
-            <div class="scheduler-section">
+            <div class="content-section">
                 <h1 style="text-align: center">Schedule</h1>
                 <table class="table table-stripped table-bordered table-fixed">
                     <tr>

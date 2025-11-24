@@ -1,28 +1,98 @@
 {% extends "layout.html" %}
-
 {% block content %}
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f7f7f7;
+    }
+
+    .content-section {
+        background-color: #fff;
+        padding: 5px 10px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        margin-top: 20px;
+        margin-bottom: 20px;
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    label {
+        display: block;
+        margin-top: 15px;
+        font-weight: bold;
+    }
+
+    /* Styles all the fields */
+    input[type="text"],
+    input[type="email"],
+    input[type="password"] {
+        width: 100%;
+        padding: 10px;
+        margin-top: 5px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        box-sizing: border-box;
+    }
+
+    /* Signup Button details */
+    input[type="submit"] {
+        width: 100%;
+        padding: 12px;
+        margin-top: 20px;
+        background-color: #004c2c;
+        color: white;
+        font-weight: bold;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    input[type="submit"]:hover {
+        background-color: #00693f;
+    }
+
+
+</style>
+
 <div class="container">
     <div class="row">
         <div class="col-md">
             <div class="media row content-section">
-                <h1 class="account-heading">Hi, ABC!</h1>
-                <div class="col-md-4">
-                    <img class="rounded-circle account-img" src="default.jpeg">
+                <div class="col-md-5">
+                    <h1 class="account-heading" style="margin-bottom: 10px">Hi, ABC!</h1>
                 </div>
-                <div class="media-body col-md-8">
-                    <p class="text-secondary">123456789</p>
-                    <p class="text-secondary">Computer Science</p>
-                    <p class="text-secondary">3rd year</p>
+                <div class="col-md-7">
+                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">email@email.com</p>
+                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">123456789</p>
+                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">Computer Science</p>
+                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">3rd year</p>
                 </div>
             </div>
 
-<!--            <div class="text-center">-->
-<!--                <button onclick="location.href='/planner'" type="button" class="btn-primary btn-lg" style="margin-top: 40px"> Plan Course</button>-->
-<!--            </div>-->
         </div>
         <div class="col-md">
             <div class="content-section">
-                <h1 class="account-heading" style="text-align: center">Edit Account Details</h1>
+                <h2>Edit Account Details</h2>
+                <form method="POST" action="{{ url_for('signup') }}">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required>
+
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required>
+
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+
+                    <label for="confirm_password">Confirm Password</label>
+                    <input type="password" id="confirm_password" name="confirm_password" required>
+
+                    <input type="submit" value="Edit Details">
+                </form>
             </div>
         </div>
     </div>
