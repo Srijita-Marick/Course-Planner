@@ -1,10 +1,65 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+{% extends "layout.html" %}
+{% block content %}
 
-</body>
-</html>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f7f7f7;
+        padding: 90px 45px;
+    }
+
+    /* About section */
+    h2 {
+        text-align: left;
+        margin-bottom: 20px;
+        font-size: 50px;
+        font-weight: bold;
+    }
+
+    /* Details */
+    p {
+        margin-top: 15px;
+        line-height: 1.6;
+        font-size: 19px;
+        max-width: 800px;
+    }
+
+    /* Back button */
+    .back-btn {
+        display: inline-block;
+        margin-top: 25px;
+        padding: 10px 18px;
+        background-color: #004c2c;
+        color: white;
+        font-weight: bold;
+        border-radius: 6px;
+        text-decoration: none;
+    }
+
+    .back-btn:hover {
+        background-color: #00693f;
+    }
+</style>
+
+<h2>About Course Planner</h2>
+
+<p>
+    Course Planner is a web application designed to help university students organize
+    and plan their academic journey without confusion. Instead of searching through multiple
+    websites and documents, students can view everything in one convenient place.
+</p>
+
+<p>
+    The application allows students to check degree requirements, explore course options,
+    and map out their semesters clearly and confidently. For now, it focuses on Computer
+    Science majors, with plans to expand to other programs in the future.
+</p>
+
+<p>
+    This project was created by Srijita Marick, Saw Daniel Aung Khant Moe, Hasanveer Kaur
+    and Sharon Wong.
+</p>
+
+<a href="{{ url_for('welcome') }}" class="back-btn">Back to Home</a>
+
+{% endblock %}
