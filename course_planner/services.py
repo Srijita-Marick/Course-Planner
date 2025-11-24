@@ -1,5 +1,6 @@
-from model import (db, SystemAdmin, Account, Student, Course, Section, Course_history, Time_slot, Room, Registered_in)
 from model import ( db,SystemAdmin, Account, Student, Course, Section, Course_history, Time_slot, Room, Registered_in)
+import smtplib
+from email.mime.text import MIMEText
 
 # SystemAdmin
 def create_system_admin(admin_name, email, role = 'admin'):
@@ -29,6 +30,29 @@ def login_account(username, password):
     if account and account.password == password:
         return account
     return None
+
+def get_2fa_code(username):
+    account = get_account_by_username(username)
+    email = account.email
+    code = random.randint(100000, 999999)
+
+    sender_email = "noreply.courseplannermailman@gmail.com"
+    receiver_email = email
+    subject = "Two-Factor Authentication Code"
+    body = f"Please use the authentification code  {code} . Do not share the code with others."
+    password = 'cpsc471courseplanner@123'
+
+    message = MIMEText(body, "plain")
+    message["Subject"] = subject
+    message["From"] = sender_email
+    message["To"] = receiver_email
+
+    smtp = smtplib.SMTP('smtp.gmail.com', 587)
+    smtp.starttls()
+    smtp.login(sender_email,password)
+    smtp.sendmail(sender, receiver, message.as_string())
+    smtp.quit()
+    return code
 
 def reset_account_password_by_username(username, new_password):
     account = get_account_by_username(username)
@@ -164,7 +188,6 @@ def withdraw_course(student_id, section_id):
     db.session.delete(registration)
     db.session.commit()
     return "Course successfully withdrawn."
-
 
 def create_list_of_enrolled_courses(student_id):
     result = (

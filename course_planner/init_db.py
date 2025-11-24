@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 import pymysql
 
 load_dotenv()
-with open('database.sql', 'r') as f:
+with open('course_planner/database.sql', 'r') as f:
     sql_commands = f.read()
 
 connection = pymysql.connect(
