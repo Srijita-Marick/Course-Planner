@@ -18,11 +18,11 @@ def signup():
     return render_template("sign_up.html", title="Sign Up")
 
 
-@app.route("/login")
+@app.route("/login", methods=["POST", "GET"])
 def login():
     render_template("login.html", title="Login")
-    username = request.form["username"]
-    password = request.form["password"]
+    username = request.form.get('username')
+    password = request.form.get('password')
     log_in = services.login_account(username, password)
     if log_in:
         mfa(username)
