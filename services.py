@@ -1,4 +1,5 @@
 from model import (db, SystemAdmin, Account, Student, Course, Section, Course_history, Time_slot, Room, Registered_in)
+from model import ( db,SystemAdmin, Account, Student, Course, Section, Course_history, Time_slot, Room, Registered_in)
 
 # SystemAdmin
 def create_system_admin(admin_name, email, role = 'admin'):
@@ -99,6 +100,70 @@ def get_sections_by_course_code(course_code):
 
 def get_courses_taken(student_id):
     return Course_history.query.filter_by(student_id=student_id).all()
+
+def _count_enrolled_in_section(section_id: int) -> int:         # helper function, counts number of students enrolled in a section
+    return Registered_in.query.filter_by(section_id=section_id, status="enrolled").count()
+
+# add course
+def add_course(student_id, section_id):
+    section = get_section_by_id(section_id)
+    if not section:
+        return None, "Section does not exist."
+
+    existing = Registered_in.query.filter_by(student_id=student_id, section_id=section_id).first()
+    if existing:
+        return existing, "Student already registered in this section"
+
+    enrolled_count = _count_enrolled_in_section(section_id)
+    if enrolled_count < section.capacity:
+        status = "enrolled"
+        msg = "Student successfully enrolled in the course."
+        return None  # Section is full
+    else:
+        if not section.allow_waitlist:
+            return None, "Section is full. Cannot enroll."
+        status = "waitlisted"
+        msg = "Section is full. Student has been waitlisted."
+
+    registration = Registered_in(student_id=student_id, section_id=section_id, status="enrolled")
+    db.session.add(registration)
+    db.session.commit()
+    return registration, msg
+
+# drop course
+def drop_course(student_id, section_id):
+    registration = Registered_in.query.filter_by(student_id=student_id, section_id=section_id).first()
+    if not registration:
+        return False, "Student is not registered in this section."
+
+    db.session.delete(registration)
+    db.session.commit()
+    return registration, "Course successfully dropped."
+
+# withdraw course
+def withdraw_course(student_id, section_id):
+    registration = Registered_in.query.filter_by(student_id=student_id, section_id=section_id).first()
+    if not registration:
+        return False, "Student is not registered in this section."
+
+    section = Section.query.filter_by(section_id=section_id).first()
+    if not section:
+        return False, "Section does not exist."
+
+    course_code = section.course_code
+
+    history = Course_history(student_id=student_id, course_code=course_code, grade="W")
+
+    if history:
+        history.grade = "W"
+    else:
+        history = Course_history(student_id=student_id, course_code=course_code, grade="W")
+        db.session.add(history)
+
+    db.session.delete(registration)
+    db.session.commit()
+    return True, "Course successfully withdrawn."
+
 
 def create_list_of_enrolled_courses(student_id):
     result = (
