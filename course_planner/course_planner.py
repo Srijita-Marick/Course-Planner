@@ -1,3 +1,4 @@
+# TODO: This should be turned into routes.py
 import os
 from flask import Flask, render_template, flash, redirect, request, session
 from dotenv import load_dotenv
