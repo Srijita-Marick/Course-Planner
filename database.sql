@@ -97,22 +97,23 @@ INSERT INTO ROOM (room_number, building, capacity) VALUES
 CREATE TABLE IF NOT EXISTS TIME_SLOT (
     slot_id INT PRIMARY KEY NOT NULL,
     day VARCHAR(10) NOT NULL,
-    time VARCHAR(10) NOT NULL
+    start VARCHAR(10) NOT NULL,
+    end VARCHAR(10) NOT NULL
 );
 
-INSERT INTO TIME_SLOT (slot_id, day, time) VALUES
-(1, 'MWF', '9:00'),
-(2, 'MWF', '10:00'),
-(3, 'MWF', '11:00'),
-(4, 'MWF', '12:00'),
-(5, 'MWF', '13:00'),
-(6, 'MWF', '14:00'),
-(7, 'MWF', '15:00'),
-(8, 'TTH', '9:00'),
-(9, 'TTH', '10:30'),
-(10, 'TTH', '12:00'),
-(11, 'TTH', '13:30'),
-(12, 'TTH', '15:00');
+INSERT INTO TIME_SLOT (slot_id, day, start, end) VALUES
+(1, 'MWF', '9:00', '9:50'),
+(2, 'MWF', '10:00', '10:50'),
+(3, 'MWF', '11:00', '11:50'),
+(4, 'MWF', '12:00', '12:50'),
+(5, 'MWF', '13:00', '13:50'),
+(6, 'MWF', '14:00', '14:50'),
+(7, 'MWF', '15:00', '15:50'),
+(8, 'TTH', '9:00', '10:15'),
+(9, 'TTH', '10:30', '11:45'),
+(10, 'TTH', '12:00', '13:15'),
+(11, 'TTH', '13:30', '14:45'),
+(12, 'TTH', '15:00', '16:15');
 
 CREATE TABLE IF NOT EXISTS COURSE_HISTORY ( -- We can add year and semester later
     student_id INT NOT NULL,

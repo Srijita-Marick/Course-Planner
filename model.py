@@ -71,7 +71,8 @@ class Time_slot(db.Model):
 
     slot_id = db.Column(db.Integer, primary_key=True, nullable=False)
     day = db.Column(db.String(10), nullable=False)
-    time = db.Column(db.String(10), nullable=False)
+    start = db.Column(db.String(10), nullable=False)
+    end = db.Column(db.String(10), nullable=False)
 
     held_in = db.relationship("Held_in", back_populates="slots", lazy=True)
     sections = db.relationship("Section", back_populates="slots", lazy=True)
