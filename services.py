@@ -101,31 +101,32 @@ def get_sections_by_course_code(course_code):
 def get_courses_taken(student_id):
     return Course_history.query.filter_by(student_id=student_id).all()
 
-def _count_enrolled_in_section(section_id: int) -> int:         # helper function, counts number of students enrolled in a section
-    return Registered_in.query.filter_by(section_id=section_id, status="enrolled").count()
-
 # add course
 def add_course(student_id, section_id):
     section = get_section_by_id(section_id)
     if not section:
         return None, "Section does not exist."
 
+    if Registered_in.query.filter_by(student_id=student_id).count()==5:
+        return None, "Maximum amount of courses reached. Cannot enroll"
+
     existing = Registered_in.query.filter_by(student_id=student_id, section_id=section_id).first()
     if existing:
         return existing, "Student already registered in this section"
 
-    enrolled_count = _count_enrolled_in_section(section_id)
-    if enrolled_count < section.capacity:
+    if section.capacity - section.current_student_number > 5:
         status = "enrolled"
         msg = "Student successfully enrolled in the course."
-        return None  # Section is full
     else:
-        if not section.allow_waitlist:
+        if not section.current_student_number >= section.capacity:
             return None, "Section is full. Cannot enroll."
-        status = "waitlisted"
-        msg = "Section is full. Student has been waitlisted."
 
-    registration = Registered_in(student_id=student_id, section_id=section_id, status="enrolled")
+        if Registered_in.query.filter_by(student_id=student_id, status='waitlisted').count() == 2:
+            return None, "Wailist is full. Cannot enroll."
+        status = "waitlisted"
+        msg = "Student has been waitlisted."
+
+    registration = Registered_in(student_id=student_id, section_id=section_id, status=status)
     db.session.add(registration)
     db.session.commit()
     return registration, msg
