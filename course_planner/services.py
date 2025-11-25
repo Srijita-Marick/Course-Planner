@@ -201,7 +201,8 @@ def create_list_of_enrolled_courses(student_id):
             Section.room_number,
             Registered_in.section_id,
             Time_slot.day,
-            Time_slot.time
+            Time_slot.start,
+            Time_slot.end
         )
         .join(Section, Registered_in.section_id==Section.section_id)
         .join(Course, Section.course_code==Course.course_code)
@@ -224,7 +225,8 @@ def create_list_of_waitlisted_courses(student_id):
             Section.room_number,
             Registered_in.section_id,
             Time_slot.day,
-            Time_slot.time
+            Time_slot.start,
+            Time_slot.end
         )
         .join(Section, Registered_in.section_id==Section.section_id)
         .join(Course, Section.course_code==Course.course_code)
