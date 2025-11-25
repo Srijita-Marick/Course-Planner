@@ -1,6 +1,7 @@
 from course_planner.model import ( db,SystemAdmin, Account, Student, Course, Section, Course_history, Time_slot, Room, Registered_in)
 import smtplib
 from email.mime.text import MIMEText
+import random
 
 # SystemAdmin
 def create_system_admin(admin_name, email, role = 'admin'):
@@ -31,16 +32,14 @@ def login_account(username, password):
         return account
     return None
 
-def get_2fa_code(username):
-    account = get_account_by_username(username)
-    email = account.email
+def get_2fa_code(email):
     code = random.randint(100000, 999999)
 
     sender_email = "noreply.courseplannermailman@gmail.com"
     receiver_email = email
     subject = "Two-Factor Authentication Code"
     body = f"Please use the authentification code  {code} . Do not share the code with others."
-    password = 'cpsc471courseplanner@123'
+    password = 'cbfqnyedveeousli'
 
     message = MIMEText(body, "plain")
     message["Subject"] = subject
@@ -49,8 +48,8 @@ def get_2fa_code(username):
 
     smtp = smtplib.SMTP('smtp.gmail.com', 587)
     smtp.starttls()
-    smtp.login(sender_email,password)
-    smtp.sendmail(sender, receiver, message.as_string())
+    smtp.login(sender_email, password)
+    smtp.sendmail(sender_email, receiver_email, message.as_string())
     smtp.quit()
     return code
 
