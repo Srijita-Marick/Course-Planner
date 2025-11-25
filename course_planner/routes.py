@@ -1,6 +1,9 @@
 from flask import render_template, request, session, url_for, redirect, flash
+from math import *
+from flask import render_template, request, session, url_for, redirect
 from course_planner import app
 import course_planner.services as services
+
 
 @app.route("/")
 @app.route("/welcome")
@@ -57,9 +60,65 @@ def mfa():
             return redirect(url_for('home'))
         return render_template("mfa.html", title="Authenticate")
 
+
+def time_to_index(time):
+    hour, minute = time.split(":")
+    hour = int(hour)
+    minute = int(minute)
+    index = (hour - 8) * 2 + ceil(minute / 30)
+    return index
+
+
+def schedule_from_courses(courses):
+    times = ["08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30",
+             "12:00", "12:30", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30",
+             "16:00", "16:30", "17:00", "17:30", "18:00", "18:30", "19:00"]
+    days = ["Mon", "Tue", "Wed", "Thu", "Fri"]
+
+    schedule = [[['', '', '', '', ''] for _ in range(len(days))] for _ in range(len(times))]
+    print(len(schedule[0]), len(schedule))
+    schedule_cells = [["" for _ in range(len(days))] for _ in range(len(times))]
+
+    for course in courses:
+        course_day_str = course[8]
+        if course_day_str == "MWF":
+            course_days = [0, 2, 4]
+        else:
+            course_days = [1, 3]
+        startTime = course[9]
+        endTime = course[10]
+
+        startIndex = time_to_index(startTime)
+        endIndex = time_to_index(endTime)
+
+        for day in course_days:
+            for d in range(startIndex, endIndex):
+                print(day, d)
+                schedule[d][day] = course
+                if d == startIndex:
+                    schedule_cells[d][day] = "start"
+                elif d == endIndex - 1:
+                    schedule_cells[d][day] = "end"
+                    minute = int(endTime.split(":")[1])
+                    if minute % 30 != 0:
+                        percent = round(((minute % 30) % 1), 2)
+                        schedule_cells[d][day] += " " + str(percent)
+                else:
+                    schedule_cells[d][day] = "continue"
+
+    return schedule, schedule_cells
+
+
 @app.route("/home")
+# @login_required
 def home():
+    courses = services.create_list_of_enrolled_courses(10110000)
+    # print(courses)
+    schedule, schedule_cells = schedule_from_courses(courses)
+    print(schedule)
+    print(schedule_cells)
     return render_template("user_home.html", title="Home")
+    # return render_template("user_home.html", title="Home", schedule=schedule, schedule_cells=schedule_cells)
 
 @app.route("/account")
 def account():
