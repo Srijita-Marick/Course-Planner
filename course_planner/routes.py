@@ -3,14 +3,17 @@ from flask import render_template, request, session, url_for, redirect, flash
 from course_planner import app
 import course_planner.services as services
 
+
 @app.route("/")
 @app.route("/welcome")
 def welcome():
     return render_template("welcome.html", title="Welcome")
 
+
 @app.route("/about")
 def about():
     return render_template("about.html", title="About")
+
 
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
@@ -26,6 +29,7 @@ def signup():
         return redirect(url_for("mfa"))
     return render_template("sign_up.html", title="Sign Up")
 
+
 @app.route("/login", methods=["POST", "GET"])
 def login():
     if request.method == "POST":
@@ -38,6 +42,7 @@ def login():
         session["temp_user"] = username
         return redirect(url_for("mfa"))
     return render_template("login.html", title="Login")
+
 
 @app.route("/mfa", methods=["POST", "GET"])
 def mfa():
@@ -64,12 +69,14 @@ def mfa():
             return redirect(url_for('home'))
         return render_template("mfa.html", title="Authenticate")
 
+
 def time_to_index(time):
     hour, minute = time.split(":")
     hour = int(hour)
     minute = int(minute)
     index = (hour - 8) * 2 + ceil(minute / 30)
     return index
+
 
 def schedule_from_courses(courses):
     times = ["08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30",
@@ -78,52 +85,61 @@ def schedule_from_courses(courses):
     days = ["Mon", "Tue", "Wed", "Thu", "Fri"]
 
     schedule = [[['', '', '', '', ''] for _ in range(len(days))] for _ in range(len(times))]
-    print(len(schedule[0]), len(schedule))
-    schedule_cells = [["" for _ in range(len(days))] for _ in range(len(times))]
+    #          days             times
+    # print(len(schedule[0]), len(schedule))
+    schedule_cells = [["empty" for _ in range(len(days))] for _ in range(len(times))]
 
     for course in courses:
-        course_day_str = course[8]
+        course_day_str = course[4]
         if course_day_str == "MWF":
             course_days = [0, 2, 4]
         else:
             course_days = [1, 3]
-        startTime = course[9]
-        endTime = course[10]
+        startTime = course[5]
+        endTime = course[6]
 
         startIndex = time_to_index(startTime)
         endIndex = time_to_index(endTime)
+        duration = endIndex - startIndex
 
         for day in course_days:
             for d in range(startIndex, endIndex):
-                print(day, d)
+                # print(day, d)
                 schedule[d][day] = course
                 if d == startIndex:
-                    schedule_cells[d][day] = "start"
+                    schedule_cells[d][day] = "start " + str(duration)
                 elif d == endIndex - 1:
                     schedule_cells[d][day] = "end"
                     minute = int(endTime.split(":")[1])
-                    if minute % 30 != 0:
-                        percent = round(((minute % 30) % 1), 2)
+                    if minute / 30.0 != 0.0:
+                        percent = round(((minute / 30.0) % 1.0), 2)
                         schedule_cells[d][day] += " " + str(percent)
                 else:
                     schedule_cells[d][day] = "continue"
 
-    return schedule, schedule_cells
+    return schedule, schedule_cells, times, days
+
 
 @app.route("/home")
 # @login_required
 def home():
     courses = services.create_list_of_enrolled_courses(10110000)
-    # print(courses)
-    schedule, schedule_cells = schedule_from_courses(courses)
-    print(schedule)
+    courseList = []
+    for course in courses:
+        #                       0                1                  2                  3               4            5             6
+        courseList.append([course.course_name, course.course_code, course.instructor, course.room_number, course.day, course.start, course.end])
+    print(courses)
+    schedule, schedule_cells, times, days = schedule_from_courses(courseList)
+    # print(schedule)
     print(schedule_cells)
-    return render_template("user_home.html", title="Home")
-    # return render_template("user_home.html", title="Home", schedule=schedule, schedule_cells=schedule_cells)
+    # return render_template("user_home.html", title="Home")
+    return render_template("user_home.html", title="Home", schedule=schedule, schedule_cells=schedule_cells, times=times, days=days)
+
 
 @app.route("/account")
 def account():
     return render_template("user_settings.html", title="Account")
+
 
 @app.route("/planner")
 def planner():

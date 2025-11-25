@@ -35,16 +35,51 @@
     .scheduler-section {
         margin-top: 20px;
     }
-
-    th {
-        font-size: 1.2em;
+    
+    .schedule_table {
+        width: 90%;
+        border: 1px solid #333333;
+    }
+    
+    .time-col {
+        width: 10%;
+    }
+    
+    .day-col {
+        width: 15%;
+        text-align: center;
     }
 
-    td {
-        font-size: 1em;
-        min-height: 20px !important;
-        max-height: 20px !important;
+    .cell {
+        padding: 8px;
+        text-align: center;
+        border: 1px solid #333333;
     }
+    
+    .time {
+        padding: 3px 3px;
+    }
+    
+    .day {
+        text-align: center;
+    }
+    
+    .empty-cell {
+    
+    }
+    
+    .end-0 {
+        border-top: none;
+    }
+    
+    .end-05 {
+        border-top: none;
+    }
+    
+    .end-067 {
+        border-top: none;
+    }
+    
 </style>
 
 <div class="container">
@@ -71,191 +106,68 @@
         <div class="col-md">
             <div class="content-section">
                 <h1 style="text-align: center">Schedule</h1>
-                <table class="table table-stripped table-bordered table-fixed">
+                <table class="schedule_table" id="scheduleTable">
+                    <colgroup>
+                        <col class="time-col"/>
+                        {% for day in days %}
+                            <col class="day-col"/>
+                        {% endfor %}
+                    </colgroup>
+                    <thead>
                     <tr>
-                        <th class="col-small"></th>
-                        <th class="col-medium" style="text-align: center">Mon</th>
-                        <th class="col-medium" style="text-align: center">Tue</th>
-                        <th class="col-medium" style="text-align: center">Wed</th>
-                        <th class="col-medium" style="text-align: center">Thu</th>
-                        <th class="col-medium" style="text-align: center">Fri</th>
+                        <th scope="col"></th>
+                        {% for day in days %}
+                            <th scope="col" class="day">{{ day }}</th>
+                        {% endfor %}
                     </tr>
-                    <tr>
-                        <td>8:00</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <td>8:30</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <td>9:00</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <td>9:30</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <td>10:00</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <td>10:30</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <td>11:00</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <td>11:30</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <td>12:00</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <td>12:30</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <td>13:00</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <td>13:30</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <td>14:30</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <td>15:00</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <td>15:30</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <td>16:00</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <td>16:30</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <td>17:00</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <td>17:30</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <td>18:00</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <td>18:30</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <td>19:00</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
+                    </thead>
+                    <tbody>
+                        <script>
+                            const scheduleTable = document.getElementById("scheduleTable");
+                            const scheduleList = {{schedule | tojson}};
+                            const scheduleCellsList = {{schedule_cells | tojson}};
+                            const timesList = {{times | tojson}};
+                            const dayList = {{days | tojson}};
+
+                            for (let t = 0; t < timesList.length; t++) {
+                                const scheduleRow = scheduleList[t];
+                                const scheduleCellsRow = scheduleCellsList[t];
+                                const newRow = scheduleTable.insertRow();
+                                const newCell = newRow.insertCell();
+                                newCell.classList.add("cell", "time");
+                                newCell.innerText = timesList[t];
+                                
+                                for (let d = 0; d < dayList.length; d++) {
+                                    const s = scheduleRow[d];
+                                    const sc = scheduleCellsRow[d];
+                                    
+                                    if (sc === "empty") {
+                                        const newCell = newRow.insertCell();
+                                        newCell.classList.add("cell");
+                                        newCell.classList.add("empty-cell")
+                                    } else if (sc.includes("start")) {
+                                        const newCell = newRow.insertCell();
+                                        newCell.classList.add("cell");
+                                        newCell.rowSpan = sc.split(" ")[1] - 1;
+                                    } else if (sc === "continue") {
+                                        // newCell.classList.add("continue-cell");
+                                    } else {
+                                        const newCell = newRow.insertCell();
+                                        const height = sc.split(" ")[1];
+                                        newCell.classList.add("cell");
+                                        if (height === "0") {
+                                            newCell.classList.add("end-cell", "end-0");
+                                        } else if (height === "0.5") {
+                                            newCell.classList.add("end-cell", "end-05");
+                                        } else if (height === "0.67") {
+                                            newCell.classList.add("end-cell", "end-067");
+                                        }
+                                        console.log(newCell.classList)
+                                    }
+                                }
+                            }
+                        </script>
+                    </tbody>
                 </table>
             </div>
         </div>
