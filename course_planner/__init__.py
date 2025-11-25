@@ -1,8 +1,7 @@
 import os
 from flask import Flask
-import pymysql
-from course_planner.extensions import db, migrate
 from dotenv import load_dotenv
+from course_planner.extensions import db, migrate
 
 load_dotenv()
 
@@ -17,3 +16,5 @@ app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db.init_app(app)
 migrate.init_app(app, db)
+
+from course_planner import routes
