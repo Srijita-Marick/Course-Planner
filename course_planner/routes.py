@@ -1,25 +1,20 @@
-from flask import render_template, request, session, url_for, redirect, flash
 from math import *
-from flask import render_template, request, session, url_for, redirect
+from flask import render_template, request, session, url_for, redirect, flash
 from course_planner import app
 import course_planner.services as services
-
 
 @app.route("/")
 @app.route("/welcome")
 def welcome():
     return render_template("welcome.html", title="Welcome")
 
-
 @app.route("/about")
 def about():
     return render_template("about.html", title="About")
 
-
 @app.route("/signup")
 def signup():
     return render_template("sign_up.html", title="Sign Up")
-
 
 @app.route("/login", methods=["POST", "GET"])
 def login():
@@ -60,14 +55,12 @@ def mfa():
             return redirect(url_for('home'))
         return render_template("mfa.html", title="Authenticate")
 
-
 def time_to_index(time):
     hour, minute = time.split(":")
     hour = int(hour)
     minute = int(minute)
     index = (hour - 8) * 2 + ceil(minute / 30)
     return index
-
 
 def schedule_from_courses(courses):
     times = ["08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30",
@@ -107,7 +100,6 @@ def schedule_from_courses(courses):
                     schedule_cells[d][day] = "continue"
 
     return schedule, schedule_cells
-
 
 @app.route("/home")
 # @login_required
