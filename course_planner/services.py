@@ -124,6 +124,9 @@ def get_sections_by_course_code(course_code):
 def get_courses_taken(student_id):
     return Course_history.query.filter_by(student_id=student_id).all()
 
+def get_time_slot_by_id(slot_id):
+    return Time_slot.query.filter_by(slot_id=slot_id).first()
+
 # add course
 def add_course(student_id, section_id):
     section = get_section_by_id(section_id)

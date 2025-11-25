@@ -143,4 +143,16 @@ def account():
 
 @app.route("/planner")
 def planner():
-    return render_template("user_planner.html", title="Plan Course")
+    # Get the logged-in user from session
+    username = session.get("logged_in_user")
+    if not username:
+        return redirect(url_for("login"))
+
+    # Get student ID from username
+    student = services.get_student_by_username(username)
+    if not student:
+        return redirect(url_for("home"))
+
+    return render_template("user_planner.html", title="Plan Course", student_id=student.student_id)
+
+#    return render_template("user_planner.html", title="Plan Course")
