@@ -12,8 +12,18 @@ def welcome():
 def about():
     return render_template("about.html", title="About")
 
-@app.route("/signup")
+@app.route("/signup", methods=["GET", "POST"])
 def signup():
+    if request.method == "POST":
+        username = request.form["username"]
+        email = request.form["email"]
+        password = request.form["password"]
+        sign_up = services.create_account(username, email, password)
+        if not sign_up:
+            flash.message = "Sign Up Unsuccessful"
+            return redirect(url_for("signup"))
+        session["temp_user"] = username
+        return redirect(url_for("mfa"))
     return render_template("sign_up.html", title="Sign Up")
 
 @app.route("/login", methods=["POST", "GET"])
@@ -24,7 +34,6 @@ def login():
         log_in = services.login_account(username, password)
         if not log_in or log_in.password != password:
             flash.message = "Incorrect username or password"
-            redirect(url_for("login"))
             return redirect(url_for("login"))
         session["temp_user"] = username
         return redirect(url_for("mfa"))
