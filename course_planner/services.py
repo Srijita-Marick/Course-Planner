@@ -14,7 +14,7 @@ def get_system_admin_by_email(email):
     return SystemAdmin.query.filter_by(email=email).first()
 
 # Account
-def create_account(username, email, password, mfa=False, admin_id=None):
+def create_account(username, email, password, mfa=''):
     account = Account(username=username, email=email,password=password, mfa=mfa)
     db.session.add(account)
     db.session.commit()
