@@ -3,7 +3,6 @@
 
 <style>
     body {
-        font-family: Arial, sans-serif;
         background-color: #f7f7f7;
     }
 
@@ -14,6 +13,11 @@
         border-radius: 8px;
         margin-top: 20px;
         margin-bottom: 20px;
+    }
+    
+    h2 {
+        text-align: center;
+        margin-bottom: 10px;
     }
 
     button {
@@ -32,13 +36,16 @@
         background-color: #00693f;
     }
 
+    /* scheduler */
     .scheduler-section {
         margin-top: 20px;
     }
     
     .schedule_table {
-        width: 90%;
+        width: 98%;
         border: 1px solid #333333;
+        margin-left: auto;
+      margin-right: auto;
     }
     
     .time-col {
@@ -53,31 +60,48 @@
     .cell {
         padding: 8px;
         text-align: center;
+        /*border-left: 1px solid #333333;*/
+        /*border-right: 1px solid #333333;*/
         border: 1px solid #333333;
     }
     
     .time {
         padding: 3px 3px;
+        /*border-top: 1px solid #333333;*/
+        /*border-bottom: 1px solid #333333;*/
     }
     
     .day {
         text-align: center;
     }
     
-    .empty-cell {
+    th {
+        background: #004c2c;
+        color: white;
+        font-weight: bold;
+    }
     
+    .empty-cell {
+        /*border-top: 1px solid #333333;*/
+        /*border-bottom: 1px solid #333333;*/
+        background: white;
+    }
+    
+    .start-cell {
+        /*border-top: 1px solid #333333;*/
+    }
+    
+    .end {
+        /*border-bottom: 1px solid #333333;*/
     }
     
     .end-0 {
-        border-top: none;
     }
     
     .end-05 {
-        border-top: none;
     }
     
     .end-067 {
-        border-top: none;
     }
     
 </style>
@@ -87,25 +111,30 @@
         <div class="col-md">
             <div class="row content-section">
                 <div class="col-md-5">
-                    <h1 class="account-heading" style="margin-bottom: 10px">Hi, ABC!</h1>
+                    <h1 class="account-heading" style="margin-bottom: 10px">Hi, {{ username }}!</h1>
                 </div>
                 <div class="col-md-7">
-                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">email@email.com</p>
-                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">123456789</p>
-                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">Computer Science</p>
-                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">3rd year</p>
+                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">{{ name }}</p>
+                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">{{ email }}</p>
+                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">{{ student_id }}</p>
+                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">{{ degree }}</p>
+                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">{{ year }}</p>
                 </div>
             </div>
 
             <div class="text-center">
+                <button onclick="location.href='/account'"
+                        style="margin-top: 30px"> Account
+                </button>
+                
                 <button onclick="location.href='/planner'"
-                        style="margin-top: 40px"> Plan Course
+                        style="margin-top: 30px"> Plan Course
                 </button>
             </div>
         </div>
         <div class="col-md">
             <div class="content-section">
-                <h1 style="text-align: center">Schedule</h1>
+                <h2 style="text-align: center">Schedule</h2>
                 <table class="schedule_table" id="scheduleTable">
                     <colgroup>
                         <col class="time-col"/>
@@ -143,27 +172,27 @@
                                     
                                     if (sc === "empty") {
                                         const newCell = newRow.insertCell();
-                                        newCell.classList.add("cell");
-                                        newCell.classList.add("empty-cell")
+                                        newCell.classList.add("cell", "empty-cell")
                                     } else if (sc.includes("start")) {
                                         const newCell = newRow.insertCell();
-                                        newCell.classList.add("cell");
-                                        newCell.rowSpan = sc.split(" ")[1] - 1;
+                                        newCell.classList.add("cell", "start-cell");
+                                        newCell.rowSpan = sc.split(" ")[1];
+                                        newCell.innerHTML = "";
                                     } else if (sc === "continue") {
                                         // newCell.classList.add("continue-cell");
-                                    } else {
-                                        const newCell = newRow.insertCell();
-                                        const height = sc.split(" ")[1];
-                                        newCell.classList.add("cell");
-                                        if (height === "0") {
-                                            newCell.classList.add("end-cell", "end-0");
-                                        } else if (height === "0.5") {
-                                            newCell.classList.add("end-cell", "end-05");
-                                        } else if (height === "0.67") {
-                                            newCell.classList.add("end-cell", "end-067");
-                                        }
-                                        console.log(newCell.classList)
                                     }
+                                    // else {
+                                    //     const newCell = newRow.insertCell();
+                                    //     const height = sc.split(" ")[1];
+                                    //     newCell.classList.add("cell");
+                                    //     if (height === "0") {
+                                    //         newCell.classList.add("cell", "end-cell", "end-0");
+                                    //     } else if (height === "0.5") {
+                                    //         newCell.classList.add("cell", "end-cell", "end-05");
+                                    //     } else if (height === "0.67") {
+                                    //         newCell.classList.add("cell", "end-cell", "end-067");
+                                    //     }
+                                    // }
                                 }
                             }
                         </script>

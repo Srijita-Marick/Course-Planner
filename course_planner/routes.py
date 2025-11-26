@@ -50,7 +50,6 @@ def mfa():
         return redirect(url_for("login"))
 
     username = session["temp_user"]
-
     if request.method == "GET":
         email = services.get_account_by_username(username).email
         session["code"] = services.get_2fa_code(email)
@@ -64,6 +63,12 @@ def mfa():
         input_code = request.form["mfa"]
         if int(code) == int(input_code):
             session["logged_in_user"] = username
+            session["password"] = services.get_account_by_username(username).password
+            session["name"] = services.get_student_by_username(username).name
+            session["email"] = services.get_account_by_username(username).email
+            session["student_id"] = services.get_student_by_username(username).student_id
+            session["degree"] = services.get_student_by_username(username).degree
+            session["year"] = services.get_student_by_username(username).year_of_study
             session.pop("temp_user", None)
             session.pop("code", None)
             return redirect(url_for('home'))
@@ -121,24 +126,59 @@ def schedule_from_courses(courses):
 
 
 @app.route("/home")
-# @login_required
 def home():
+    # Get the logged-in user from session
+    username = session.get("logged_in_user")
+    if not username:
+        return redirect(url_for("login"))
+
     courses = services.create_list_of_enrolled_courses(10110000)
     courseList = []
     for course in courses:
         #                       0                1                  2                  3               4            5             6
-        courseList.append([course.course_name, course.course_code, course.instructor, course.room_number, course.day, course.start, course.end])
+        courseList.append(
+            [course.course_name, course.course_code, course.instructor, course.room_number, course.day, course.start,
+             course.end])
     print(courses)
     schedule, schedule_cells, times, days = schedule_from_courses(courseList)
     # print(schedule)
     print(schedule_cells)
-    # return render_template("user_home.html", title="Home")
-    return render_template("user_home.html", title="Home", schedule=schedule, schedule_cells=schedule_cells, times=times, days=days)
+    return render_template("user_home.html", username=session["logged_in_user"], name=session["name"],
+                           email=session["email"], student_id=session["student_id"], degree=session["degree"],
+                           year=session["year"],
+                           title="Home", schedule=schedule, schedule_cells=schedule_cells, times=times, days=days)
 
 
-@app.route("/account")
+@app.route("/logout")
+def logout():
+    session.pop("logged_in_user", None)
+    return redirect(url_for("welcome"))
+
+
+@app.route("/account", methods=["GET", "POST"])
 def account():
-    return render_template("user_settings.html", title="Account")
+    if request.method == "POST":
+        username = request.form["username"]
+        email = request.form["email"]
+        password = request.form["password"]
+
+        if password != session["password"] and username == session["logged_in_user"]:
+            change_password = services.reset_account_password_by_username(username, password)
+            if not change_password:
+                flash.message = "Error: Could not change password"
+            else:
+                flash.message = "Successfully changed password"
+
+        if password != session["password"] and email == session["email"]:
+            change_password = services.reset_account_password_by_email(email, password)
+            if not change_password:
+                flash.message = "Error: Could not change password"
+            else:
+                flash.message = "Successfully changed password"
+
+    return render_template("user_settings.html", title="Account", username=session["logged_in_user"], name=session["name"],
+                           email=session["email"], student_id=session["student_id"], degree=session["degree"],
+                           year=session["year"],)
 
 
 @app.route("/planner")
