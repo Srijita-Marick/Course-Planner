@@ -86,7 +86,7 @@ def time_to_index(time):
 def schedule_from_courses(courses):
     times = ["08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30",
              "12:00", "12:30", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30",
-             "16:00", "16:30", "17:00", "17:30", "18:00", "18:30", "19:00"]
+             "16:00", "16:30", "17:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00",]
     days = ["Mon", "Tue", "Wed", "Thu", "Fri"]
 
     schedule = [[['', '', '', '', ''] for _ in range(len(days))] for _ in range(len(times))]
@@ -132,17 +132,15 @@ def home():
     if not username:
         return redirect(url_for("login"))
 
-    courses = services.create_list_of_enrolled_courses(10110000)
+    enrolled_courses = services.create_list_of_enrolled_courses(session["student_id"])
+    waitlisted_courses = services.create_list_of_waitlisted_courses(session["student_id"])
     courseList = []
-    for course in courses:
-        #                       0                1                  2                  3               4            5             6
-        courseList.append(
-            [course.course_name, course.course_code, course.instructor, course.room_number, course.day, course.start,
-             course.end])
-    print(courses)
+    for course in enrolled_courses:
+        #                         0                     1                  2                  3               4            5             6
+        courseList.append([course.course_name, course.course_code, course.instructor, course.room_number, course.day, course.start, course.end])
+    for course in waitlisted_courses:
+        courseList.append([course.course_name, course.course_code, course.instructor, course.room_number, course.day, course.start, course.end])
     schedule, schedule_cells, times, days = schedule_from_courses(courseList)
-    # print(schedule)
-    print(schedule_cells)
     return render_template("user_home.html", username=session["logged_in_user"], name=session["name"],
                            email=session["email"], student_id=session["student_id"], degree=session["degree"],
                            year=session["year"],

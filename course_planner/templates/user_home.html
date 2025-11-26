@@ -8,16 +8,16 @@
 
     .content-section {
         background-color: #fff;
-        padding: 5px 10px;
+        padding: 0.6rem 1rem;
         border: 1px solid #ccc;
         border-radius: 8px;
-        margin-top: 20px;
-        margin-bottom: 20px;
+        margin-top: 1.2rem;
+        margin-bottom: 1.2rem;
     }
     
     h2 {
         text-align: center;
-        margin-bottom: 10px;
+        margin-bottom: 0.6rem;
     }
 
     button {
@@ -44,8 +44,9 @@
     .schedule_table {
         width: 98%;
         border: 1px solid #333333;
+        margin-top: 0;
         margin-left: auto;
-      margin-right: auto;
+        margin-right: auto;
     }
     
     .time-col {
@@ -58,7 +59,7 @@
     }
 
     .cell {
-        padding: 8px;
+        padding: 0.2rem;
         text-align: center;
         /*border-left: 1px solid #333333;*/
         /*border-right: 1px solid #333333;*/
@@ -66,13 +67,14 @@
     }
     
     .time {
-        padding: 3px 3px;
-        /*border-top: 1px solid #333333;*/
-        /*border-bottom: 1px solid #333333;*/
+        padding: 0.1rem 0.1rem;
+        text-align: center;
+        font-size: 0.8em;
     }
     
     .day {
         text-align: center;
+        font-size: 0.8em;
     }
     
     th {
@@ -102,6 +104,20 @@
     }
     
     .end-067 {
+    }
+    
+    .cell-content {
+        margin: 0;
+        font-size: 0.7em;
+    }
+    
+    .course-code {
+        font-weight: bold;
+    }
+    
+    .content-text {
+        word-wrap: normal;
+        padding: 0 0;
     }
     
 </style>
@@ -177,7 +193,10 @@
                                         const newCell = newRow.insertCell();
                                         newCell.classList.add("cell", "start-cell");
                                         newCell.rowSpan = sc.split(" ")[1];
-                                        newCell.innerHTML = "";
+                                        newCell.innerHTML = "<p class='cell-content course-code'>" + s[1] + "</p>" +
+                                                            "<p class='cell-content content-text'>" + s[2] + "</p>" +
+                                                            "<p class='cell-content content-text'>" + s[5] + " - " + s[6] + "</p>" +
+                                                            "<p class='cell-content content-text'>" + s[3] + "</p>";
                                     } else if (sc === "continue") {
                                         // newCell.classList.add("continue-cell");
                                     }
