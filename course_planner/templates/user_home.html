@@ -18,8 +18,10 @@
     h2 {
         text-align: center;
         margin-bottom: 0.6rem;
+        font-size: 1.8em;
     }
-
+    
+    /* button */
     button {
         width: 100%;
         padding: 12px;
@@ -42,7 +44,7 @@
     }
     
     .schedule_table {
-        width: 98%;
+        width: 99%;
         border: 1px solid #333333;
         margin-top: 0;
         margin-left: auto;
@@ -50,7 +52,7 @@
     }
     
     .time-col {
-        width: 10%;
+        width: 1%;
     }
     
     .day-col {
@@ -61,15 +63,14 @@
     .cell {
         padding: 0.2rem;
         text-align: center;
-        /*border-left: 1px solid #333333;*/
-        /*border-right: 1px solid #333333;*/
         border: 1px solid #333333;
     }
     
     .time {
-        padding: 0.1rem 0.1rem;
         text-align: center;
         font-size: 0.8em;
+        background: #00693f;
+        color: white;
     }
     
     .day {
@@ -78,32 +79,18 @@
     }
     
     th {
-        background: #004c2c;
+        background: #00693f;
         color: white;
         font-weight: bold;
+        border: 1px solid #333333;
     }
     
     .empty-cell {
-        /*border-top: 1px solid #333333;*/
-        /*border-bottom: 1px solid #333333;*/
         background: white;
     }
     
     .start-cell {
         /*border-top: 1px solid #333333;*/
-    }
-    
-    .end {
-        /*border-bottom: 1px solid #333333;*/
-    }
-    
-    .end-0 {
-    }
-    
-    .end-05 {
-    }
-    
-    .end-067 {
     }
     
     .cell-content {
@@ -128,13 +115,51 @@
             <div class="row content-section">
                 <div class="col-md-5">
                     <h1 class="account-heading" style="margin-bottom: 10px">Hi, {{ username }}!</h1>
+<!--                    <h1 id="random-kaomoji">:D</h1>-->
+<!--                    <script>-->
+<!--                        const random = Math.floor(Math.random() * 4)-->
+<!--                            switch (random) {-->
+<!--                                case 0:-->
+<!--                                    document.getElementById("random-kaomoji").innerText = ":D";-->
+<!--                                    break;-->
+<!--                                case 1:-->
+<!--                                    document.getElementById("random-kaomoji").innerText = "≽^-⩊-^≼ ⟆";-->
+<!--                                    break;-->
+<!--                                case 2:-->
+<!--                                    document.getElementById("random-kaomoji").innerText = "⸜(  ˃ ᵕ ˂)⸝♡";-->
+<!--                                    break;-->
+<!--                                case 3:-->
+<!--                                    document.getElementById("random-kaomoji").innerText = "٩(ˊᗜˋ*)و ♡";-->
+<!--                                    break;-->
+<!--                                case 3:-->
+<!--                                    document.getElementById("random-kaomoji").innerText = "(˶˃ ᵕ ˂˶)";-->
+<!--                                    break;-->
+<!--                            }-->
+<!--                    </script>-->
                 </div>
                 <div class="col-md-7">
                     <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">{{ name }}</p>
                     <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">{{ email }}</p>
                     <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">{{ student_id }}</p>
                     <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">{{ degree }}</p>
-                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">{{ year }}</p>
+                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0" id="year-text">year</p>
+                     <script>
+                            const yearInt = {{ year | tojson}};
+                            switch (yearInt) {
+                                case (1):
+                                    document.getElementById("year-text").innerText = "1st year";
+                                    break;
+                                case (2):
+                                    document.getElementById("year-text").innerText = "2nd year";
+                                    break;
+                                case (3):
+                                    document.getElementById("year-text").innerText = "3rd year";
+                                    break;
+                                default:
+                                    document.getElementById("year-text").innerText = yearInt + "th year";
+                                    break;
+                            }
+                        </script>
                 </div>
             </div>
 
@@ -150,7 +175,7 @@
         </div>
         <div class="col-md">
             <div class="content-section">
-                <h2 style="text-align: center">Schedule</h2>
+                <h3 style="text-align: center">Schedule</h3>
                 <table class="schedule_table" id="scheduleTable">
                     <colgroup>
                         <col class="time-col"/>
@@ -173,10 +198,12 @@
                             const scheduleCellsList = {{schedule_cells | tojson}};
                             const timesList = {{times | tojson}};
                             const dayList = {{days | tojson}};
+                            const colourList = {{ cell_colour | tojson }};
 
                             for (let t = 0; t < timesList.length; t++) {
                                 const scheduleRow = scheduleList[t];
                                 const scheduleCellsRow = scheduleCellsList[t];
+                                const colourRow = colourList[t];
                                 const newRow = scheduleTable.insertRow();
                                 const newCell = newRow.insertCell();
                                 newCell.classList.add("cell", "time");
@@ -185,33 +212,22 @@
                                 for (let d = 0; d < dayList.length; d++) {
                                     const s = scheduleRow[d];
                                     const sc = scheduleCellsRow[d];
+                                    const c = colourRow[d];
                                     
                                     if (sc === "empty") {
                                         const newCell = newRow.insertCell();
                                         newCell.classList.add("cell", "empty-cell")
                                     } else if (sc.includes("start")) {
                                         const newCell = newRow.insertCell();
+                                        newCell.style.backgroundColor = c;
+                                        newCell.style.color = "white";
                                         newCell.classList.add("cell", "start-cell");
                                         newCell.rowSpan = sc.split(" ")[1];
                                         newCell.innerHTML = "<p class='cell-content course-code'>" + s[1] + "</p>" +
                                                             "<p class='cell-content content-text'>" + s[2] + "</p>" +
                                                             "<p class='cell-content content-text'>" + s[5] + " - " + s[6] + "</p>" +
                                                             "<p class='cell-content content-text'>" + s[3] + "</p>";
-                                    } else if (sc === "continue") {
-                                        // newCell.classList.add("continue-cell");
                                     }
-                                    // else {
-                                    //     const newCell = newRow.insertCell();
-                                    //     const height = sc.split(" ")[1];
-                                    //     newCell.classList.add("cell");
-                                    //     if (height === "0") {
-                                    //         newCell.classList.add("cell", "end-cell", "end-0");
-                                    //     } else if (height === "0.5") {
-                                    //         newCell.classList.add("cell", "end-cell", "end-05");
-                                    //     } else if (height === "0.67") {
-                                    //         newCell.classList.add("cell", "end-cell", "end-067");
-                                    //     }
-                                    // }
                                 }
                             }
                         </script>

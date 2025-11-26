@@ -5,6 +5,7 @@
     /* About section */
     h2 {
         text-align: left;
+        margin-top: 50px;
         margin-bottom: 20px;
         font-size: 50px;
         font-weight: bold;
@@ -48,12 +49,12 @@
     and map out their semesters clearly and confidently. For now, it focuses on Computer
     Science majors, with plans to expand to other programs in the future.
 </p>
+<a href="{{ url_for('welcome') }}" class="back-btn">Back to Start</a>
 
-<p>
+<p style="color: #777; margin-top: 110px; font-size: 16px;">
     This project was created by Srijita Marick, Saw Daniel Aung Khant Moe, Hasanveer Kaur
     and Sharon Wong.
 </p>
 
-<a href="{{ url_for('welcome') }}" class="back-btn">Back to Home</a>
 
 {% endblock %}

@@ -7,6 +7,9 @@ import course_planner.services as services
 @app.route("/")
 @app.route("/welcome")
 def welcome():
+    if session.get("logged_in_user"):
+        return redirect(url_for("home"))
+
     return render_template("welcome.html", title="Welcome")
 
 
@@ -17,6 +20,9 @@ def about():
 
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
+    if session.get("logged_in_user"):
+        return redirect(url_for("home"))
+
     if request.method == "POST":
         username = request.form["username"]
         email = request.form["email"]
@@ -32,6 +38,9 @@ def signup():
 
 @app.route("/login", methods=["POST", "GET"])
 def login():
+    if session.get("logged_in_user"):
+        return redirect(url_for("home"))
+
     if request.method == "POST":
         username = request.form["username"]
         password = request.form["password"]
@@ -48,6 +57,9 @@ def login():
 def mfa():
     if not session.get("temp_user"):
         return redirect(url_for("login"))
+
+    if session.get("logged_in_user"):
+        return redirect(url_for("home"))
 
     username = session["temp_user"]
     if request.method == "GET":
@@ -88,12 +100,16 @@ def schedule_from_courses(courses):
              "12:00", "12:30", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30",
              "16:00", "16:30", "17:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00",]
     days = ["Mon", "Tue", "Wed", "Thu", "Fri"]
+    colours = ["#00F18C", "#00d993", "#00c098", "#00a69a", "#008d99",
+               "#007494", "#3175a5", "#5c73af", "#856eae", "#a968a4", "#c56390"]
 
     schedule = [[['', '', '', '', ''] for _ in range(len(days))] for _ in range(len(times))]
     #          days             times
     # print(len(schedule[0]), len(schedule))
     schedule_cells = [["empty" for _ in range(len(days))] for _ in range(len(times))]
+    cell_colour = [["" for _ in range(len(days))] for _ in range(len(times))]
 
+    course_num = 0
     for course in courses:
         course_day_str = course[4]
         if course_day_str == "MWF":
@@ -111,18 +127,16 @@ def schedule_from_courses(courses):
             for d in range(startIndex, endIndex):
                 # print(day, d)
                 schedule[d][day] = course
+                cell_colour[d][day] = colours[course_num]
                 if d == startIndex:
                     schedule_cells[d][day] = "start " + str(duration)
                 elif d == endIndex - 1:
                     schedule_cells[d][day] = "end"
-                    minute = int(endTime.split(":")[1])
-                    if minute / 30.0 != 0.0:
-                        percent = round(((minute / 30.0) % 1.0), 2)
-                        schedule_cells[d][day] += " " + str(percent)
                 else:
                     schedule_cells[d][day] = "continue"
+        course_num += 1
 
-    return schedule, schedule_cells, times, days
+    return schedule, schedule_cells, times, days, cell_colour
 
 
 @app.route("/home")
@@ -140,11 +154,11 @@ def home():
         courseList.append([course.course_name, course.course_code, course.instructor, course.room_number, course.day, course.start, course.end])
     for course in waitlisted_courses:
         courseList.append([course.course_name, course.course_code, course.instructor, course.room_number, course.day, course.start, course.end])
-    schedule, schedule_cells, times, days = schedule_from_courses(courseList)
+    schedule, schedule_cells, times, days, cell_colour = schedule_from_courses(courseList)
     return render_template("user_home.html", username=session["logged_in_user"], name=session["name"],
                            email=session["email"], student_id=session["student_id"], degree=session["degree"],
                            year=session["year"],
-                           title="Home", schedule=schedule, schedule_cells=schedule_cells, times=times, days=days)
+                           title="Home", schedule=schedule, schedule_cells=schedule_cells, times=times, days=days, cell_colour=cell_colour)
 
 
 @app.route("/logout")
@@ -155,6 +169,10 @@ def logout():
 
 @app.route("/account", methods=["GET", "POST"])
 def account():
+    username = session.get("logged_in_user")
+    if not username:
+        return redirect(url_for("login"))
+
     if request.method == "POST":
         username = request.form["username"]
         email = request.form["email"]
