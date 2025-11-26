@@ -34,19 +34,15 @@
         text-decoration: none;
         font-weight: bold;
         /*color: #004c2c;*/
-        color: white;
+        color: white !important;
         padding-left: 0.6rem;
         padding-right: 0.6rem;
-    }
-    
-    .about-nav {
-        color: white !important;
     }
 </style>
 
 <!-- Navigation -->
 <div class="top-nav">
-    <a href="{{ url_for('about') }}" style="float: left; color: white">About</a>
+    <a href="{{ url_for('about') }}" style="float: left">About</a>
     {% if session.logged_in_user %}
         <a href="{{ url_for('home') }}">Home</a>
         <a href="{{ url_for('account') }}">Account</a>
