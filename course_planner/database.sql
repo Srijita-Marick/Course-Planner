@@ -16,7 +16,9 @@ INSERT INTO ACCOUNT (username, email, password, mfa) VALUES
 ('emilia', 'emilia@hotmail.com', 'moonleaf001', ''),
 ('orbitron', 'orbitron@gmail.com', 'sunsetpass42', ''),
 ('carlos', 'carlos@mail.com', 'crystalfox10', ''),
-('new', 'new@gmail.com', 'new123', '');
+('new', 'new@gmail.com', 'new123', ''),
+('rossie', 'rosiesparkle033@gmail.com', 'sparklePass99', '');
+
 
 CREATE TABLE IF NOT EXISTS SYSTEM_ADMIN (
     username VARCHAR(50) PRIMARY KEY NOT NULL UNIQUE,
@@ -49,7 +51,9 @@ INSERT INTO STUDENT (username, student_id, name, email, degree, year_of_study) V
 ('neonbyte', 10110100, 'Neonbyte Lopez', 'neonbyte@proton.me', 'Computer Science', 1),
 ('emilia', 10110101, 'Emilia Martinez','emilia@hotmail.com', 'Computer Science', 2),
 ('orbitron', 10110110, 'Orbitron English', 'orbitron@gmail.com', 'Computer Science', 3),
-('carlos', 10110111, 'Carlos Prates','carlos@mail.com', 'Computer Science', 1);
+('carlos', 10110111, 'Carlos Prates','carlos@mail.com', 'Computer Science', 1),
+('rossie', 10110222, 'Rossie Sparkle', 'rosiesparkle033@gmail.com', 'Computer Science', 1);
+
 
 CREATE TABLE IF NOT EXISTS COURSE (
     course_code VARCHAR(10) PRIMARY KEY NOT NULL UNIQUE,
@@ -166,7 +170,11 @@ INSERT INTO COURSE_HISTORY (student_id, course_code, grade) VALUES
 (10110111, 'COMP215', 'A-'),
 (10110111, 'COMP301', 'B+'),
 (10110111, 'COMP325', 'A'),
-(10110111, 'MATH235', 'A-');
+(10110111, 'MATH235', 'A-'),
+
+(10110222, 'COMP201', 'A'),
+(10110222, 'COMP203', 'A-');
+
 
 CREATE TABLE IF NOT EXISTS SECTION (
     section_id  INT PRIMARY KEY,
@@ -253,7 +261,11 @@ INSERT INTO REGISTERED_IN (student_id, section_id, status) VALUES -- Can add yea
 (10110111, 14, 'enrolled'),
 (10110111, 18, 'enrolled'),
 (10110111, 19, 'enrolled'),
-(10110111, 21, 'waitlisted');
+(10110111, 21, 'waitlisted'),
+
+(10110222, 5, 'enrolled'),
+(10110222, 8, 'enrolled'),
+(10110222, 12, 'enrolled');
 
 CREATE TABLE IF NOT EXISTS HELD_IN (
     section_id INT PRIMARY KEY NOT NULL,

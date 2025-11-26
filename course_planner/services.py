@@ -131,24 +131,36 @@ def get_time_slot_by_id(slot_id):
 def add_course(student_id, section_id):
     section = get_section_by_id(section_id)
     if not section:
-        return None, "Section does not exist."
+        return "Section does not exist."
 
     if Registered_in.query.filter_by(student_id=student_id).count()==5:
-        return None, "Maximum amount of courses reached. Cannot enroll"
+        return "Maximum amount of courses reached. Cannot enroll"
 
     existing = Registered_in.query.filter_by(student_id=student_id, section_id=section_id).first()
     if existing:
-        return existing, "Student already registered in this section"
-
+        return "Student already registered in this section"
+    
+    enrolled_sections = (db.session.query(Section).join(Registered_in, Registered_in.section_id == Section.section_id)
+        .filter(
+            Registered_in.student_id == student_id,
+            Registered_in.status == "enrolled"
+        ).all())
+    
+    for sec in enrolled_sections:
+        if sec.slot_id == section.slot_id:
+            return f"Time conflict with section {sec.section_id}."
+        
     if section.capacity - section.current_student_number > 5:
         status = "enrolled"
         msg = "Student successfully enrolled in the course."
+        
     else:
-        if not section.current_student_number >= section.capacity:
-            return None, "Section is full. Cannot enroll."
+        if section.current_student_number >= section.capacity:
+            return "Section is full. Cannot enroll."
 
-        if Registered_in.query.filter_by(student_id=student_id, status='waitlisted').count() == 2:
-            return None, "Wailist is full. Cannot enroll."
+        waitlisted_count = Registered_in.query.filter_by(student_id=student_id,status='waitlisted').count()
+        if waitlisted_count == 2:
+            return "Wailist is full. Cannot enroll."
         status = "waitlisted"
         msg = "Student has been waitlisted."
 
