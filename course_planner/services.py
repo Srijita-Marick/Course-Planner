@@ -127,11 +127,49 @@ def get_courses_taken(student_id):
 def get_time_slot_by_id(slot_id):
     return Time_slot.query.filter_by(slot_id=slot_id).first()
 
+#Helper 
+def parse_codes(value: str) -> list[str]:
+    if not value:
+        return []
+    return [code.strip() for code in value.split(",") if code.strip()]
+
+# check prerequisites
+def student_taken_or_enrolled_course(student_id, course_code):
+    #1 If student has taken the course in past
+    history =  (Course_history.query.filter_by(student_id=student_id, course_code=course_code)
+                .filter(Course_history.grade != 'W').first()
+    )
+    if history:
+        return True
+    
+    #2  if student is currently enrolled in the course  
+    current = (db.session.query(Registered_in).join(Section, Registered_in.section_id == Section.section_id) 
+               .filter(Registered_in.student_id == student_id, Section.course_code == course_code, Registered_in.status == 'enrolled').first()
+    )
+    if current:
+        return True
+    
+    return False
+
 # add course
 def add_course(student_id, section_id):
     section = get_section_by_id(section_id)
     if not section:
         return "Section does not exist."
+    
+    course = get_course_by_code(section.course_code)
+    if not course:
+        return "Course does not exist."
+    
+    prerequisite_codes = parse_codes(course.prerequisite)
+    for pre_code in prerequisite_codes:
+        if not student_taken_or_enrolled_course(student_id, pre_code):
+            return f"Prerequisite {pre_code} not satisfied."
+        
+    antirequisite_codes = parse_codes(course.antirequisite)
+    for anti_code in antirequisite_codes:
+        if student_taken_or_enrolled_course(student_id, anti_code):
+            return f"Antirequisite {anti_code} already enrolled."
 
     if Registered_in.query.filter_by(student_id=student_id).count()==5:
         return "Maximum amount of courses reached. Cannot enroll"
@@ -191,7 +229,7 @@ def withdraw_course(student_id, section_id):
 
     course_code = section.course_code
 
-    history = Course_history(student_id=student_id, course_code=course_code, grade="W")
+    history = Course_history.query.filter_by(student_id=student_id, course_code=course_code).first()
 
     if history:
         history.grade = "W"

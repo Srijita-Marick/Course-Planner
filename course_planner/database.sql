@@ -63,27 +63,28 @@ CREATE TABLE IF NOT EXISTS COURSE (
     antirequisite VARCHAR(100)
 );
 
-INSERT INTO COURSE (course_code, course_name, course_description, prerequisite, antirequisite) VALUES
+INSERT INTO COURSE
+(course_code, course_name, course_description, prerequisite, antirequisite) VALUES
 ('MATH225', 'Calculus I', '', '', ''),
-('MATH235', 'Linear Algebra', '', '', ''),
-('COMP201', 'Intro to Python', '', '', ''),
-('COMP203', 'Intro to Java', '', 'COMP201', ''),
+('MATH235', 'Linear Algebra', '', 'MATH225', ''),
+('COMP201', 'Intro to Python', '', '', 'COMP203'),
+('COMP203', 'Intro to Java', '', 'COMP201', 'COMP201'),
 ('COMP215', 'Discrete Math I', '', '', ''),
 ('COMP301', 'Data Structures', '', 'COMP203,COMP215', ''),
 ('COMP315', 'Discrete Math II', '', 'COMP215', ''),
-('COMP325', 'Software Engineering', '', 'COMP301', ''),
+('COMP325', 'Software Engineering', '', 'COMP301', 'COMP425'),
 ('MATH335', 'Linear Algebra II', '', 'MATH235', ''),
 ('COMP349', 'Cybersecurity', '', 'COMP201', ''),
-('COMP378', 'Artificial Intelligence', '', 'COMP201', ''),
-('COMP425', 'Software Engineering II', '', 'COMP325', ''),
+('COMP378', 'Artificial Intelligence', '', 'COMP201,MATH235,COMP215', ''),
+('COMP425', 'Software Engineering II', '', 'COMP325', 'COMP325'),
 ('COMP467', 'Database Management', '', 'COMP301,COMP315', ''),
 ('COMP429', 'Cloud Computing', '', 'COMP301,COMP325', ''),
-('COMP404', 'Networks', '', 'COMP301,CPSC315', ''),
-('COMP489', 'Operating Systems', '', 'COMP301,CPSC315', ''),
-('COMP478', 'Data Structures II', '', 'COMP301,CPSC315', ''),
-('COMP555', 'Viruses & Malwares', '', 'COMP404,CPSC349,CPSC489', ''),
-('COMP505', 'Projects', '', 'CPSC489', ''),
-('COOP500', 'Co-op', '', '', '');
+('COMP404', 'Networks', '', 'COMP301,COMP315', ''),
+('COMP489', 'Operating Systems', '', 'COMP301,COMP315', 'COMP478'),
+('COMP478', 'Data Structures II', '', 'COMP301,COMP315', 'COMP489'),
+('COMP555', 'Viruses & Malwares', '', 'COMP404,COMP349,COMP489', ''),
+('COMP505', 'Projects', '', 'COMP425,COMP467', ''),
+('COOP500', 'Co-op', '', 'COMP201,COMP203,COMP215', '');
 
 CREATE TABLE IF NOT EXISTS ROOM (
     room_number VARCHAR(100) PRIMARY KEY NOT NULL UNIQUE,
@@ -129,6 +130,13 @@ CREATE TABLE IF NOT EXISTS COURSE_HISTORY ( -- We can add year and semester late
 );
 
 INSERT INTO COURSE_HISTORY (student_id, course_code, grade) VALUES
+(10110000, 'COMP201', 'A'),
+(10110000, 'COMP203', 'B+'),
+(10110000, 'COMP215', 'A-'),
+(10110000, 'COMP301', 'B'),
+(10110000, 'COMP315', 'A'),
+(10110000, 'COMP325', 'B+'),
+(10110000, 'MATH235', 'A'),
 (10110000, 'MATH225', 'W'),
 
 (10110001, 'COMP201', 'A-'),
