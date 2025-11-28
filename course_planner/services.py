@@ -69,6 +69,14 @@ def reset_account_password_by_email(email, new_password):
         return account
     return None
 
+def change_account_email_by_username(username, new_email):
+    account = get_account_by_username(username)
+    if account:
+        account.email = new_email
+        db.session.commit()
+        return account
+    return None
+
 # Student
 def create_student(username, student_id, name, email, degree, year_of_study):
     student = Student(username=username, student_id=student_id, name=name, email=email, degree=degree, year_of_study=year_of_study)
@@ -89,6 +97,30 @@ def get_student_name(student_id):
 def get_student_ucid(student_id):
     student = get_student_by_id(student_id)
     return student_id
+
+def change_student_name_by_username(username, new_name):
+    student = get_student_by_username(username)
+    if student:
+        student.name = new_name
+        db.session.commit()
+        return student
+    return None
+
+def change_student_degree_by_username(username, new_degree):
+    student = get_student_by_username(username)
+    if student:
+        student.degree = new_degree
+        db.session.commit()
+        return student
+    return None
+
+def change_student_year_by_username(username, new_year):
+    student = get_student_by_username(username)
+    if student:
+        student.year = new_year
+        db.session.commit()
+        return student
+    return None
 
 # Course
 def create_course(course_code, course_name, course_description=None, prerequisite=None, antirequisite=None):

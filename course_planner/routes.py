@@ -1,4 +1,7 @@
+from functools import reduce
 from math import *
+
+import flask
 from flask import render_template, request, session, url_for, redirect, flash
 from course_planner import app
 import course_planner.services as services
@@ -174,27 +177,36 @@ def account():
         return redirect(url_for("login"))
 
     if request.method == "POST":
-        username = request.form["username"]
         email = request.form["email"]
         password = request.form["password"]
+        confirm_password = request.form["confirm_password"]
+        name = request.form["name"]
+        degree = request.form["degree"]
+        year = request.form["year"]
 
-        if password != session["password"] and username == session["logged_in_user"]:
-            change_password = services.reset_account_password_by_username(username, password)
-            if not change_password:
-                flash.message = "Error: Could not change password"
+        if password != confirm_password:
+            flash("Passwords don't match")
+            return redirect(url_for("account"))
+        else:
+            services.reset_account_password_by_username(username, password)
+            services.change_student_name_by_username(username, name)
+            services.change_student_degree_by_username(username, degree)
+            services.change_student_year_by_username(username, year)
+            session["password"] = password
+            session["name"] = name
+            session["degree"] = degree
+            session["year"] = year
+            change_email = services.change_account_email_by_username(username, email)
+            if not change_email:
+                flash("Error: Could not change email, email might be taken already")
             else:
-                flash.message = "Successfully changed password"
-
-        if password != session["password"] and email == session["email"]:
-            change_password = services.reset_account_password_by_email(email, password)
-            if not change_password:
-                flash.message = "Error: Could not change password"
-            else:
-                flash.message = "Successfully changed password"
+                session["email"] = email
+                # flash.message = "Successfully changed email"
+            flash("Successfully changed account details")
+            return redirect(url_for("account"))
 
     return render_template("user_settings.html", title="Account", username=session["logged_in_user"], name=session["name"],
-                           email=session["email"], student_id=session["student_id"], degree=session["degree"],
-                           year=session["year"],)
+                           email=session["email"], student_id=session["student_id"], degree=session["degree"], year=session["year"])
 
 
 @app.route("/planner")

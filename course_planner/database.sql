@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS STUDENT (
     degree  VARCHAR(100) NOT NULL,
     year_of_study INT NOT NULL,
     FOREIGN KEY (username) REFERENCES ACCOUNT(username) ON DELETE CASCADE,
-    FOREIGN KEY (email) REFERENCES ACCOUNT(email) ON DELETE CASCADE
+    FOREIGN KEY (email) REFERENCES ACCOUNT(email) ON DELETE CASCADE ON UPDATE CASCADE
 );
 
 INSERT INTO STUDENT (username, student_id, name, email, degree, year_of_study) VALUES
@@ -247,6 +247,8 @@ INSERT INTO REGISTERED_IN (student_id, section_id, status) VALUES -- Can add yea
 (10110010, 13, 'enrolled'),
 (10110010, 15, 'enrolled'),
 (10110010, 19, 'enrolled'),
+(10110010, 2, 'enrolled'),
+(10110010, 6, 'enrolled'),
 (10110010, 21, 'waitlisted'),
 
 (10110011, 24, 'enrolled'),
@@ -273,7 +275,18 @@ INSERT INTO REGISTERED_IN (student_id, section_id, status) VALUES -- Can add yea
 
 (10110222, 5, 'enrolled'),
 (10110222, 8, 'enrolled'),
-(10110222, 12, 'enrolled');
+(10110222, 12, 'enrolled'),
+
+(11311311, 1, 'enrolled'),
+(11311311, 6, 'enrolled'),
+(11311311, 9, 'enrolled'),
+(11311311, 13, 'enrolled'),
+(11311311, 15, 'enrolled'),
+(11311311, 19, 'enrolled'),
+(11311311, 21, 'enrolled'),
+(11311311, 24, 'enrolled'),
+(11311311, 26, 'enrolled'),
+(11311311, 27, 'waitlisted');
 
 CREATE TABLE IF NOT EXISTS HELD_IN (
     section_id INT PRIMARY KEY NOT NULL,

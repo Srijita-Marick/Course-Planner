@@ -8,16 +8,17 @@
 
     .content-section {
         background-color: #fff;
-        padding: 5px 10px;
+        padding: 0.6rem 1rem;
         border: 1px solid #ccc;
         border-radius: 8px;
-        margin-top: 20px;
-        margin-bottom: 20px;
+        margin-top: 1.2rem;
+        margin-bottom: 1.2rem;
     }
-
+    
     h2 {
         text-align: center;
-        margin-bottom: 20px;
+        margin-bottom: 0.6rem;
+        font-size: 1.8em;
     }
 
     label {
@@ -29,7 +30,9 @@
     /* Styles all the fields */
     input[type="text"],
     input[type="email"],
-    input[type="password"] {
+    input[type="password"],
+    input[type="number"],
+    select {
         width: 100%;
         padding: 10px;
         margin-top: 5px;
@@ -38,7 +41,7 @@
         box-sizing: border-box;
     }
 
-    /* Signup Button details */
+    /* button */
     input[type="submit"] {
         width: 100%;
         padding: 12px;
@@ -47,15 +50,15 @@
         color: white;
         font-weight: bold;
         border: none;
-        border-radius: 6px;
+        border-radius: 10px;
         cursor: pointer;
+        font-size: 18px;
     }
 
     input[type="submit"]:hover {
         background-color: #00693f;
     }
-
-
+    
 </style>
 
 <div class="container">
@@ -64,6 +67,27 @@
             <div class="row content-section">
                 <div class="col-md-5">
                     <h1 class="account-heading" style="margin-bottom: 10px">Hi, {{ username }}!</h1>
+                    <h1 id="random-kaomoji">:D</h1>
+                    <script>
+                        const random = Math.floor(Math.random() * 4)
+                            switch (random) {
+                                case 0:
+                                    document.getElementById("random-kaomoji").innerText = ":D";
+                                    break;
+                                case 1:
+                                    document.getElementById("random-kaomoji").innerText = "≽^-⩊-^≼ ⟆";
+                                    break;
+                                case 2:
+                                    document.getElementById("random-kaomoji").innerText = "⸜(  ˃ ᵕ ˂)⸝♡";
+                                    break;
+                                case 3:
+                                    document.getElementById("random-kaomoji").innerText = "٩(ˊᗜˋ*)و ♡";
+                                    break;
+                                case 3:
+                                    document.getElementById("random-kaomoji").innerText = "(˶˃ ᵕ ˂˶)";
+                                    break;
+                            }
+                    </script>
                 </div>
                 <div class="col-md-7">
                     <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">{{ name }}</p>
@@ -78,9 +102,9 @@
         <div class="col-md">
             <div class="content-section">
                 <h2>Edit Account Details</h2>
-                <form method="POST" action="{{ url_for('signup') }}">
-                    <label for="username">Username</label>
-                    <input type="text" id="username" name="username" required value="{{ session['logged_in_user'] }}">
+                <form method="POST">
+<!--                    <label for="username">Username</label>-->
+<!--                    <input type="text" id="username" name="username" required value="{{ session['logged_in_user'] }}">-->
 
                     <label for="email">Email</label>
                     <input type="email" id="email" name="email" required value="{{ session['email'] }}">
@@ -90,6 +114,17 @@
 
                     <label for="confirm_password">Confirm Password</label>
                     <input type="password" id="confirm_password" name="confirm_password" required value="{{ session['password'] }}">
+                    
+                    <label for="name">Name</label>
+                    <input type="text" id="name" name="name" required value="{{ session['name'] }}">
+                    
+                    <label for="degree">Degree</label>
+                    <select id="degree" name="degree" required>
+                        <option value="Computer Science" selected>Computer Science</option>
+                    </select>
+                    
+                    <label for="year">Year</label>
+                    <input type="number" id="year" name="year" required value="{{ session['year'] }}" min="1">
 
                     <input type="submit" value="Edit Details">
                 </form>
