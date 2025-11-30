@@ -6,23 +6,11 @@
         margin-bottom: 0;
     }
 
-    .container {
-        max-width: 100%;
-        padding: 0;
-        margin: 0;
-        width: 100%;
-    }
-
-    main {
-        padding: 0;
-        margin: 0;
-        width: 100%;
-    }
-
     .planner-container {
         display: flex;
         height: 100vh;
-        gap: 0;
+        width: 100%;
+        overflow: hidden;
     }
 
     /* Sidebar for searching */
@@ -49,7 +37,6 @@
     .course-list {
         flex-grow: 1;
         overflow-y: auto;
-        border-top: 1px solid #ddd;
         padding-top: 10px;
     }
     .course-item {
@@ -64,13 +51,9 @@
     .course-item:hover {
         background: #e9f4ff;
     }
-    .selected-course {
-        background: #cde8ff !important;
+    .course-item.selected {
+        background: #cde8ff;
         border-color: #4a98e8;
-    }
-    .course-item.disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
     }
 
     /* Timetable Container */
@@ -80,25 +63,18 @@
         background: #fff;
         overflow-y: auto;
     }
-    .timetable h2 {
-        margin-top: 0;
-        font-size: 24px;
-        font-weight: 600;
-    }
 
     /* Grid */
     .grid {
         display: grid;
         grid-template-columns: 100px repeat(5, 1fr);
         border: 1px solid #ccc;
-        height: auto;
-        min-height: calc(100vh - 100px);
     }
     .grid div {
         border: 1px solid #ccc;
         padding: 5px;
-        font-size: 14x;
-        min-height: 40px;
+        font-size: 12x;
+        min-height: 50px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -115,34 +91,27 @@
         font-size: 12px;
         text-align: center;
         width: 100%;
-        word-wrap: break-word;
-    }
-    .loading {
-        text-align: center;
-        padding: 20px;
-        color: #666;
+        cursor: pointer;
     }
 </style>
 
 <div class="planner-container">
+
     <!-- SIDEBAR -->
     <div class="sidebar">
         <h2>Select Courses</h2>
-        <input
-            type="text"
-            id="searchBar"
-            class="course-search"
-            placeholder="Search for courses..."
-        >
+        <input id="searchBar" class="course-search" placeholder="Search..." />
+
         <div id="courseList" class="course-list">
-            <div class="loading">Loading courses...</div>
+            <div style="text-align:center; padding:10px; color:#666;">Loading...</div>
         </div>
     </div>
 
     <!-- TIMETABLE -->
     <div class="timetable">
         <h2>Your Weekly Schedule</h2>
-        <div class="grid" id="timetableGrid">
+
+        <div id="timetableGrid" class="grid">
             <div></div>
             <div>Monday</div>
             <div>Tuesday</div>
@@ -159,6 +128,10 @@
                 <div></div>
             {% endfor %}
         </div>
+
+        <div id="message" style="margin-top:10px; font-weight:bold; color:#1565c0;"></div>
+        <h3>Enrolled & Waitlisted Courses</h3>
+        <div id="bottomCourses" style="margin-top:10px;"></div>
     </div>
 </div>
 

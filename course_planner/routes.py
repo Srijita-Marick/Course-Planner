@@ -5,7 +5,7 @@ import flask
 from flask import render_template, request, session, url_for, redirect, flash
 from course_planner import app
 import course_planner.services as services
-
+from flask import jsonify
 
 @app.route("/")
 @app.route("/welcome")
@@ -211,7 +211,7 @@ def account():
 
 @app.route("/planner")
 def planner():
-    # Get the logged-in user from session
+    '''# Get the logged-in user from session
     username = session.get("logged_in_user")
     if not username:
         return redirect(url_for("login"))
@@ -219,8 +219,8 @@ def planner():
     # Get student ID from username
     student = services.get_student_by_username(username)
     if not student:
-        return redirect(url_for("home"))
+        return redirect(url_for("home"))'''
+    if "logged_in_user" not in session:
+        return redirect(url_for("login"))
 
-    return render_template("user_planner.html", title="Plan Course", student_id=student.student_id)
-
-#    return render_template("user_planner.html", title="Plan Course")
+    return render_template("user_planner.html", title="Course Planner")
