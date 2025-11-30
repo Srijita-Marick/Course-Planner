@@ -48,8 +48,8 @@ def login():
         username = request.form["username"]
         password = request.form["password"]
         log_in = services.login_account(username, password)
-        if not log_in or log_in.password != password:
-            flash.message = "Incorrect username or password"
+        if not log_in:
+            flash("Incorrect username or password")
             return redirect(url_for("login"))
         session["temp_user"] = username
         return redirect(url_for("mfa"))

@@ -2,6 +2,8 @@ from course_planner.model import (db,SystemAdmin, Account, Student, Course, Sect
 import smtplib
 from email.mime.text import MIMEText
 import random
+from werkzeug.security import generate_password_hash, check_password_hash
+
 
 # SystemAdmin
 def create_system_admin(admin_name, email, role = 'admin'):
@@ -15,7 +17,9 @@ def get_system_admin_by_email(email):
 
 # Account
 def create_account(username, email, password, mfa=''):
-    account = Account(username=username, email=email,password=password, mfa=mfa)
+    hashed_password = generate_password_hash(password)
+
+    account = Account(username=username, email=email,password=hashed_password, mfa=mfa)
     db.session.add(account)
     db.session.commit()
     return account
@@ -28,7 +32,7 @@ def get_account_by_email(email):
 
 def login_account(username, password):
     account = get_account_by_username(username)
-    if account and account.password == password:
+    if account and check_password_hash(account.password, password):
         return account
     return None
 
@@ -56,7 +60,7 @@ def get_2fa_code(email):
 def reset_account_password_by_username(username, new_password):
     account = get_account_by_username(username)
     if account:
-        account.password = new_password
+        account.password = generate_password_hash(new_password)
         db.session.commit()
         return account
     return None
@@ -64,7 +68,7 @@ def reset_account_password_by_username(username, new_password):
 def reset_account_password_by_email(email, new_password):
     account = get_account_by_email(email)
     if account:
-        account.password = new_password
+        account.password = generate_password_hash(new_password)
         db.session.commit()
         return account
     return None

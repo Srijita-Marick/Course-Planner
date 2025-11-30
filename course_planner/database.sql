@@ -6,18 +6,33 @@ CREATE TABLE IF NOT EXISTS ACCOUNT (
 );
 
 INSERT INTO ACCOUNT (username, email, password, mfa) VALUES
-('user1', 'user1@email.com', 'user1password', ''),
-('user2', 'user2@email.com', 'user2password', ''),
-('alex', 'aungkhantmoeets2@gmail.com', 'p4ss_tiger', ''),
-('maria', 'maria@outlook.com', 'bluehorse88', ''),
-('drake', 'drake@gmail.com', 'stormpass22', ''),
-('sierra', 'sierra@yahoo.com', 'rainbow!312', ''),
-('neonbyte', 'neonbyte@proton.me', 'matrixroad55', ''),
-('emilia', 'emilia@hotmail.com', 'moonleaf001', ''),
-('orbitron', 'orbitron@gmail.com', 'sunsetpass42', ''),
-('carlos', 'carlos@mail.com', 'crystalfox10', ''),
-('new', 'new@gmail.com', 'new123', ''),
-('rossie', 'rosiesparkle033@gmail.com', 'sparklePass99', '');
+('user1', 'user1@email.com', 'scrypt:32768:8:1$nsULirpTPpL6ojpx$c4a7adc79c2f9505e0f8404e444968958aa06d94050ab05faee894bc1120191333dcb1893223947269ee23642337bc71bc7ec755c86b8f253f8c750e25b300fa', ''),
+('user2', 'user2@email.com', 'scrypt:32768:8:1$3gEhrYR60JtKijeW$81d16d2491ba97932a16723a9d5ef81c899a453100aef03359b0001321fa23095f72ff938dc4ff30f0266e3ccf2f5121b9fb29627ec783307f2da75ed7c4e9b4', ''),
+('alex', 'aungkhantmoeets2@gmail.com', 'scrypt:32768:8:1$oy4oxcOl6rKzKNEf$c5d93d92389d9a7ee6ecdfb6b44bfd58e55b310b430b86fbb4afb29e20d0653231678600d5e4a7dcee4cd9681a76d061d966d3c2ff843430c417af82c14fd654', ''),
+('maria', 'maria@outlook.com', 'scrypt:32768:8:1$qv2JDIeVfRxKrUAX$88ad3de6a4f4774d142de57fa6e5aa9f9dbfe4deab3c22d5b5582017adc69f818e021aa34bf7a6db054689addfff4273a3ea57063f1209cbcbeb1aab7d8793df', ''),
+('drake', 'drake@gmail.com', 'scrypt:32768:8:1$xu3iVKQZNJl63kxc$b7101aa6358191add5d2fbca1ec69f02dc61a4f27dcecfab30d0d0f29944e0af460cb7073abe2caf1cc6f0da1e6b78f5763c0696934461e6391b4077478de604', ''),
+('sierra', 'sierra@yahoo.com', 'scrypt:32768:8:1$RwnNQDOyIqkTANfu$3a63894bed1899a7def00a597fddb6fc0244c7b62b79c1f607b62cb543a94d29fd313a3676ca48a1112dd7698008a923131d9a2fdb34f9b8f6bc72a2e70c6a40', ''),
+('neonbyte', 'neonbyte@proton.me', 'scrypt:32768:8:1$UFrpnIk0PX7vGrRZ$37e98ef4c55624077b2a34c186af835e1d067ad703d4a28be87158399ac0e11834cbceb095d6f7f4609f9333286e9d6cd1c79694339dc9112b2edd2532d4debc', ''),
+('emilia', 'emilia@hotmail.com', 'scrypt:32768:8:1$VIrNZ2dWP9LizM4a$9b02f9ff6487a33d1a69c8b59d1bcab571d9d804a11ad2c9b0f59a57801c95e3b1b12ea54e906c700d463812a2a88a3a37491cdbbc3e7da38d8f7b24f06e9ca9', ''),
+('orbitron', 'orbitron@gmail.com', 'scrypt:32768:8:1$mXfw57sN4iAIro01$8ebe88b7783aaee495b1c4cd95feb0a2b88d7db0f2301d93b7e1c909a6c8d74d990422b760914f16e3babbf390ccd851f18ebd2f6d09a79647b95a22316f2db7', ''),
+('carlos', 'carlos@mail.com', 'scrypt:32768:8:1$a9nVyYFaq1YJJjDa$41119e4e434b0cf033ed09f0dc0eefab5b4601c04290a9cbe00f36426eec3054f56046e2b3251c52461fc1d4d0f6f83e8bd013ddb5ca5cf5035e87c6e59ed755', ''),
+('new', 'new@gmail.com', 'scrypt:32768:8:1$T5EMOwpcSyuZBmAR$07515548f206fe49676e2c254f0389c4764cde548eb5456f24315b2e01687846073af847ae7c29df1f682161ffbe0b6f2e9cacb22496108fe39c9510d613ab1c', ''),
+('rossie', 'rosiesparkle033@gmail.com', 'scrypt:32768:8:1$wcffhYAW9XY1GuTB$5fd27b47dfdae548fd6e3498473b07b6c4f89b6678d54da3b9c8b8dbecf38e1d00b049d116bb53a5c13532f35b49e9677341a2e3cd1defe2eaee873ba73a61dd', '');
+
+
+
+-- ('user1', 'user1@email.com', 'user1password', ''),
+-- ('user2', 'user2@email.com', 'user2password', ''),
+-- ('alex', 'aungkhantmoeets2@gmail.com', 'p4ss_tiger', ''),
+-- ('maria', 'maria@outlook.com', 'bluehorse88', ''),
+-- ('drake', 'drake@gmail.com', 'stormpass22', ''),
+-- ('sierra', 'sierra@yahoo.com', 'rainbow!312', ''),
+-- ('neonbyte', 'neonbyte@proton.me', 'matrixroad55', ''),
+-- ('emilia', 'emilia@hotmail.com', 'moonleaf001', ''),
+-- ('orbitron', 'orbitron@gmail.com', 'sunsetpass42', ''),
+-- ('carlos', 'carlos@mail.com', 'crystalfox10', ''),
+-- ('new', 'new@gmail.com', 'new123', ''),
+-- ('rossie', 'rosiesparkle033@gmail.com', 'sparklePass99', '');
 
 
 CREATE TABLE IF NOT EXISTS SYSTEM_ADMIN (
@@ -275,18 +290,18 @@ INSERT INTO REGISTERED_IN (student_id, section_id, status) VALUES -- Can add yea
 
 (10110222, 5, 'enrolled'),
 (10110222, 8, 'enrolled'),
-(10110222, 12, 'enrolled'),
+(10110222, 12, 'enrolled');
 
-(11311311, 1, 'enrolled'),
-(11311311, 6, 'enrolled'),
-(11311311, 9, 'enrolled'),
-(11311311, 13, 'enrolled'),
-(11311311, 15, 'enrolled'),
-(11311311, 19, 'enrolled'),
-(11311311, 21, 'enrolled'),
-(11311311, 24, 'enrolled'),
-(11311311, 26, 'enrolled'),
-(11311311, 27, 'waitlisted');
+-- (11311311, 1, 'enrolled'),
+-- (11311311, 6, 'enrolled'),
+-- (11311311, 9, 'enrolled'),
+-- (11311311, 13, 'enrolled'),
+-- (11311311, 15, 'enrolled'),
+-- (11311311, 19, 'enrolled'),
+-- (11311311, 21, 'enrolled'),
+-- (11311311, 24, 'enrolled'),
+-- (11311311, 26, 'enrolled'),
+-- (11311311, 27, 'waitlisted');
 
 CREATE TABLE IF NOT EXISTS HELD_IN (
     section_id INT PRIMARY KEY NOT NULL,
