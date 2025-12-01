@@ -206,6 +206,17 @@ def adminhome():
     return render_template("admin_home.html", username=session["admin_username"], name=session["admin_name"],
                            email=session["admin_email"])
 
+# To be updated
+@app.route("/roadmap", methods=["POST", "GET"])
+def roadmap():
+    if not session.get("student_id"):
+        return redirect(url_for("account"))
+    student_id = session["student_id"]
+    msg = services.get_roadmap(student_id=student_id,concentration='Cloud Computing')
+    flash(msg)
+    return render_template("index_2.html", msg=msg)
+
+
 @app.route("/logout")
 def logout():
     session.pop("logged_in_user", None)

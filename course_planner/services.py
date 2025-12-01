@@ -192,6 +192,7 @@ def get_roadmap(student_id, concentration):
 
     required_courses = streams[concentration]
     for course in required_courses:
+        course_list_to_take.append(course)
         get_not_taken_prereqs(course)
     return sorted(course_list_to_take)
 
