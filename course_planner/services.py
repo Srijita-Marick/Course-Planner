@@ -12,8 +12,8 @@ def create_system_admin(admin_name, email, role = 'admin'):
     db.session.commit()
     return admin
 
-def get_system_admin_by_email(email):
-    return SystemAdmin.query.filter_by(email=email).first()
+def get_system_admin_by_username(username):
+    return SystemAdmin.query.filter_by(username=username).first()
 
 # Account
 def create_account(username, email, password, mfa=''):

@@ -86,12 +86,18 @@ def mfa():
             account = services.get_account_by_username(username)
             session["password"] = account.password if account else None
             student = services.get_student_by_username(username)
+            admin = services.get_system_admin_by_username(username)
             if student:
                 session["name"] = student.name
                 session["email"] = account.email if account else None
                 session["student_id"] = student.student_id
                 session["degree"] = student.degree
                 session["year"] = student.year_of_study
+            elif admin:
+                session["admin_username"] = username
+                session["admin_name"] = admin.admin_name
+                session["admin_email"] = admin.email
+                session.pop("student_id", None)
             else:
                 # no student record exists; create a minimal student profile automatically
                 new_id = services.get_next_student_id()
@@ -107,6 +113,8 @@ def mfa():
             # If the user has no student profile, redirect to account settings, otherwise home
             if session.get("student_id"):
                 return redirect(url_for('home'))
+            elif session.get("admin_username"):
+                return redirect(url_for('adminhome'))
             else:
                 return redirect(url_for('account'))
         return render_template("mfa.html", title="Authenticate")
@@ -189,6 +197,14 @@ def home():
                            year=session["year"],
                            title="Home", schedule=schedule, schedule_cells=schedule_cells, times=times, days=days, cell_colour=cell_colour)
 
+
+@app.route("/adminhome", methods=["POST", "GET"])
+def adminhome():
+    username = session.get("logged_in_user")
+    if not username:
+        return redirect(url_for("login"))
+    return render_template("admin_home.html", username=session["admin_username"], name=session["admin_name"],
+                           email=session["admin_email"])
 
 @app.route("/logout")
 def logout():
