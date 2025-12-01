@@ -173,7 +173,10 @@ def get_roadmap(student_id, concentration):
         if course_code == '':
             return
 
-        prereqs = Course.query.filter_by(course_code=course_code).first().prerequisite
+        course = Course.query.filter_by(course_code=course_code).first()
+        if not course:
+            return
+        prereqs = course.prerequisite
         parsed_prereqs = parse_codes(prereqs)
         for prereq in parsed_prereqs:
             get_not_taken_prereqs(prereq)
@@ -190,7 +193,7 @@ def get_roadmap(student_id, concentration):
     required_courses = streams[concentration]
     for course in required_courses:
         get_not_taken_prereqs(course)
-    return course_list_to_take.sort()
+    return sorted(course_list_to_take)
 
 def get_time_slot_by_id(slot_id):
     return Time_slot.query.filter_by(slot_id=slot_id).first()
