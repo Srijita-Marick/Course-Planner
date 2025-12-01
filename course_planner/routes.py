@@ -33,8 +33,9 @@ def signup():
         password = request.form["password"]
         sign_up = services.create_account(username, email, password)
         if not sign_up:
-            flash.message = "Sign Up Unsuccessful"
+            flash("Sign up unsuccessful", "danger")
             return redirect(url_for("signup"))
+        flash("Sign up successful", "success")
         session["temp_user"] = username
         return redirect(url_for("mfa"))
     return render_template("sign_up.html", title="Sign Up")
@@ -50,7 +51,7 @@ def login():
         password = request.form["password"]
         log_in = services.login_account(username, password)
         if not log_in:
-            flash("Incorrect username or password")
+            flash("Incorrect username or password", "danger")
             return redirect(url_for("login"))
         session["temp_user"] = username
         return redirect(url_for("mfa"))
@@ -69,7 +70,7 @@ def mfa():
     if request.method == "GET":
         account = services.get_account_by_username(username)
         if not account:
-            flash("Invalid account")
+            flash("Invalid account", "danger")
             return redirect(url_for("login"))
         email = account.email
         session["code"] = services.get_2fa_code(email)
@@ -238,7 +239,7 @@ def account():
         year = request.form["year"]
 
         if password != confirm_password:
-            flash("Passwords don't match")
+            flash("Passwords don't match", "danger")
             return redirect(url_for("account"))
         else:
             services.reset_account_password_by_username(username, password)
@@ -258,11 +259,11 @@ def account():
             session["year"] = year
             change_email = services.change_account_email_by_username(username, email)
             if not change_email:
-                flash("Error: Could not change email, email might be taken already")
+                flash("Error: Could not change email, email might be taken already", "danger")
             else:
                 session["email"] = email
                 # flash.message = "Successfully changed email"
-            flash("Successfully changed account details")
+            flash("Successfully changed account details", "success")
             return redirect(url_for("account"))
 
     return render_template("user_settings.html", title="Account")
