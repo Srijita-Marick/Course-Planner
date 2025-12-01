@@ -108,7 +108,7 @@ def get_student_name(student_id):
 
 def get_student_ucid(student_id):
     student = get_student_by_id(student_id)
-    return student_id
+    return student
 
 def change_student_name_by_username(username, new_name):
     student = get_student_by_username(username)
@@ -168,9 +168,32 @@ def get_sections_by_course_code(course_code):
 def get_courses_taken(student_id):
     return Course_history.query.filter_by(student_id=student_id).all()
 
+def get_roadmap(student_id, concentration):
+    def get_not_taken_prereqs(course_code):
+        if course_code == '':
+            return
+
+        prereqs = Course.query.filter_by(course_code=course_code).first().prerequisite
+        parsed_prereqs = parse_codes(prereqs)
+        for prereq in parsed_prereqs:
+            get_not_taken_prereqs(prereq)
+            if prereq != '' and not student_taken_or_enrolled_course(student_id, prereq) and prereq not in course_list_to_take:
+                course_list_to_take.append(prereq)
+
+    streams = {
+        'Cybersecurity' : ['COMP349', 'COMP404', 'COMP489', 'COMP555'],
+        'Artificial Intelligence' : ['COMP378', 'COMP505'],
+        'Cloud Computing' : ['COMP429', 'COMP404', 'COMP505']
+    }
+    course_list_to_take = []
+
+    required_courses = streams[concentration]
+    for course in required_courses:
+        get_not_taken_prereqs(course)
+    return course_list_to_take.sort()
+
 def get_time_slot_by_id(slot_id):
     return Time_slot.query.filter_by(slot_id=slot_id).first()
-
 
 def get_waitlist_count_for_section(section_id):
     return Registered_in.query.filter_by(section_id=section_id, status='waitlisted').count()
