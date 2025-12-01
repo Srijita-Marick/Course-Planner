@@ -26,6 +26,23 @@
         margin-top: 15px;
         font-weight: bold;
     }
+    
+    /* button */
+    button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 20px;
+        background-color: #004c2c;
+        color: white;
+        font-weight: bold;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background-color: #00693f;
+    }
 
     /* Styles all the fields */
     input[type="text"],
@@ -66,7 +83,7 @@
         <div class="col-md">
             <div class="row content-section">
                 <div class="col-md-5">
-                    <h1 class="account-heading" style="margin-bottom: 10px">Hi, {{ username }}!</h1>
+                    <h1 class="account-heading" style="margin-bottom: 10px">Hi, {{ session["logged_in_user"] }}!</h1>
                     <h1 id="random-kaomoji">:D</h1>
                     <script>
                         const random = Math.floor(Math.random() * 4)
@@ -90,12 +107,35 @@
                     </script>
                 </div>
                 <div class="col-md-7">
-                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">{{ name }}</p>
-                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">{{ email }}</p>
-                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">{{ student_id }}</p>
-                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">{{ degree }}</p>
-                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">{{ year }}</p>
+                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">{{ session["name"] }}</p>
+                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">{{ session["email"] }}</p>
+                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">{{ session["student_id"] }}</p>
+                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">{{ session["degree"] }}</p>
+                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0" id="year-text">year</p>
+                     <script>
+                            const yearInt = {{ session["year"] | tojson}};
+                            switch (yearInt) {
+                                case (1):
+                                    document.getElementById("year-text").innerText = "1st year";
+                                    break;
+                                case (2):
+                                    document.getElementById("year-text").innerText = "2nd year";
+                                    break;
+                                case (3):
+                                    document.getElementById("year-text").innerText = "3rd year";
+                                    break;
+                                default:
+                                    document.getElementById("year-text").innerText = yearInt + "th year";
+                                    break;
+                            }
+                        </script>
                 </div>
+            </div>
+            
+            <div class="text-center">
+                <button onclick="location.href='/home'"
+                        style="margin-top: 30px"> Home
+                </button>
             </div>
 
         </div>
@@ -110,10 +150,10 @@
                     <input type="email" id="email" name="email" required value="{{ session['email'] }}">
 
                     <label for="password">Password</label>
-                    <input type="password" id="password" name="password" required value="{{ session['password'] }}">
+                    <input type="password" id="password" name="password" required>
 
                     <label for="confirm_password">Confirm Password</label>
-                    <input type="password" id="confirm_password" name="confirm_password" required value="{{ session['password'] }}">
+                    <input type="password" id="confirm_password" name="confirm_password" required>
                     
                     <label for="name">Name</label>
                     <input type="text" id="name" name="name" required value="{{ session['name'] }}">

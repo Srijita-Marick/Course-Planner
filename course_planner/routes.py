@@ -242,7 +242,6 @@ def account():
                 services.change_student_name_by_username(username, name)
                 services.change_student_degree_by_username(username, degree)
                 services.change_student_year_by_username(username, int(year))
-            session["password"] = password
             session["name"] = name
             session["degree"] = degree
             session["year"] = year
@@ -255,8 +254,7 @@ def account():
             flash("Successfully changed account details")
             return redirect(url_for("account"))
 
-    return render_template("user_settings.html", title="Account", username=session["logged_in_user"], name=session["name"],
-                           email=session["email"], student_id=session["student_id"], degree=session["degree"], year=session["year"])
+    return render_template("user_settings.html", title="Account")
 
 
 @app.route("/planner")
