@@ -19,8 +19,6 @@ INSERT INTO ACCOUNT (username, email, password, mfa) VALUES
 ('new', 'new@gmail.com', 'scrypt:32768:8:1$T5EMOwpcSyuZBmAR$07515548f206fe49676e2c254f0389c4764cde548eb5456f24315b2e01687846073af847ae7c29df1f682161ffbe0b6f2e9cacb22496108fe39c9510d613ab1c', ''),
 ('rossie', 'rosiesparkle033@gmail.com', 'scrypt:32768:8:1$wcffhYAW9XY1GuTB$5fd27b47dfdae548fd6e3498473b07b6c4f89b6678d54da3b9c8b8dbecf38e1d00b049d116bb53a5c13532f35b49e9677341a2e3cd1defe2eaee873ba73a61dd', '');
 
-
-
 -- ('user1', 'user1@email.com', 'user1password', ''),
 -- ('user2', 'user2@email.com', 'user2password', ''),
 -- ('alex', 'aungkhantmoeets2@gmail.com', 'p4ss_tiger', ''),
@@ -33,7 +31,6 @@ INSERT INTO ACCOUNT (username, email, password, mfa) VALUES
 -- ('carlos', 'carlos@mail.com', 'crystalfox10', ''),
 -- ('new', 'new@gmail.com', 'new123', ''),
 -- ('rossie', 'rosiesparkle033@gmail.com', 'sparklePass99', '');
-
 
 CREATE TABLE IF NOT EXISTS SYSTEM_ADMIN (
     username VARCHAR(50) PRIMARY KEY NOT NULL UNIQUE,
@@ -68,7 +65,6 @@ INSERT INTO STUDENT (username, student_id, name, email, degree, year_of_study) V
 ('orbitron', 10110110, 'Orbitron English', 'orbitron@gmail.com', 'Computer Science', 3),
 ('carlos', 10110111, 'Carlos Prates','carlos@mail.com', 'Computer Science', 1),
 ('rossie', 10110222, 'Rossie Sparkle', 'rosiesparkle033@gmail.com', 'Computer Science', 1);
-
 
 CREATE TABLE IF NOT EXISTS COURSE (
     course_code VARCHAR(10) PRIMARY KEY NOT NULL UNIQUE,
@@ -135,7 +131,7 @@ INSERT INTO TIME_SLOT (slot_id, day, start, end) VALUES
 (11, 'TTH', '13:30', '14:45'),
 (12, 'TTH', '15:00', '16:15');
 
-CREATE TABLE IF NOT EXISTS COURSE_HISTORY ( -- We can add year and semester later
+CREATE TABLE IF NOT EXISTS COURSE_HISTORY (
     student_id INT NOT NULL,
     course_code VARCHAR(10) NOT NULL,
     grade   VARCHAR(10) NOT NULL,
@@ -198,7 +194,6 @@ INSERT INTO COURSE_HISTORY (student_id, course_code, grade) VALUES
 (10110222, 'COMP201', 'A'),
 (10110222, 'COMP203', 'A-');
 
-
 CREATE TABLE IF NOT EXISTS SECTION (
     section_id  INT PRIMARY KEY,
     course_code VARCHAR(10) NOT NULL,
@@ -212,7 +207,7 @@ CREATE TABLE IF NOT EXISTS SECTION (
     FOREIGN KEY (room_number) REFERENCES ROOM(room_number)
 );
 
-INSERT INTO SECTION (section_id, course_code, slot_id, capacity, current_student_number, instructor, room_number) VALUES -- Can add Tutorial later
+INSERT INTO SECTION (section_id, course_code, slot_id, capacity, current_student_number, instructor, room_number) VALUES
 (1, 'MATH225', 1, 160, 100,'Dr. Newton', 'ABC123'),
 (2, 'MATH225', 8, 80, 75,'Dr. Lambert', 'CSK223'),
 (3, 'MATH235', 2, 120, 108,'Dr. Euler', 'NGH142'),
@@ -246,11 +241,11 @@ CREATE TABLE REGISTERED_IN (
     section_id INT NOT NULL,
     status VARCHAR(20) DEFAULT 'enrolled',
     PRIMARY KEY (student_id, section_id),
-    FOREIGN KEY (student_id) REFERENCES student(student_id),
-    FOREIGN KEY (section_id) REFERENCES section(section_id)
+    FOREIGN KEY (student_id) REFERENCES STUDENT(student_id),
+    FOREIGN KEY (section_id) REFERENCES SECTION(section_id)
 );
 
-INSERT INTO REGISTERED_IN (student_id, section_id, status) VALUES -- Can add year and semester later
+INSERT INTO REGISTERED_IN (student_id, section_id, status) VALUES
 (10110000, 1, 'enrolled'),
 (10110000, 6, 'enrolled'),
 (10110000, 9, 'enrolled'),

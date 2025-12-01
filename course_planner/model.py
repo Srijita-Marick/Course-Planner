@@ -1,5 +1,4 @@
 from course_planner.extensions import db
-from datetime import datetime, timedelta
 
 #1. Account table
 class Account(db.Model):
@@ -49,7 +48,6 @@ class Course(db.Model):
     course_description = db.Column(db.Text, nullable=True)
     prerequisite = db.Column(db.String(100), nullable=True)
     antirequisite = db.Column(db.String(100), nullable=True)
-    # credits = db.Column(db.Integer, nullable=False)                 #added credits, not in relational schema
 
     sections = db.relationship("Section", back_populates="courses", cascade="all, delete-orphan", lazy=True)
     course_history = db.relationship("Course_history", back_populates="code", cascade="all, delete-orphan", lazy=True)
@@ -82,8 +80,8 @@ class Course_history(db.Model):
     __tablename__ = "COURSE_HISTORY"
 
     student_id = db.Column(db.Integer, db.ForeignKey('STUDENT.student_id'), primary_key=True, nullable=False)
-    course_code = db.Column(db.String(200), db.ForeignKey('COURSE.course_code'), primary_key=True, nullable=False)
-    grade = db.Column(db.String(200), nullable=False)
+    course_code = db.Column(db.String(10), db.ForeignKey('COURSE.course_code'), primary_key=True, nullable=False)
+    grade = db.Column(db.String(10), nullable=False)
 
     id = db.relationship("Student", foreign_keys=[student_id], back_populates="student_history")
     code = db.relationship("Course", foreign_keys=[course_code], back_populates="course_history")
@@ -92,7 +90,7 @@ class Course_history(db.Model):
 class Section(db.Model):
     __tablename__ = "SECTION"
 
-    section_id = db.Column(db.Integer, primary_key=True, nullable=False)             # Primary Key
+    section_id = db.Column(db.Integer, primary_key=True, nullable=False)
     course_code = db.Column(db.String(10), db.ForeignKey('COURSE.course_code'), nullable=False)
     slot_id = db.Column(db.Integer, db.ForeignKey("TIME_SLOT.slot_id"), nullable=False)
     capacity = db.Column(db.Integer, nullable=False)
