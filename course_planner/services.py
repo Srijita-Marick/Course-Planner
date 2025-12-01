@@ -91,6 +91,14 @@ def create_student(username, student_id, name, email, degree, year_of_study):
 def get_student_by_username(username):
     return Student.query.filter_by(username=username).first()
 
+
+def get_next_student_id():
+    # find max existing student_id and increment
+    max_id = db.session.query(db.func.max(Student.student_id)).scalar()
+    if not max_id:
+        return 10110000
+    return int(max_id) + 1
+
 def get_student_by_id(student_id):
     return Student.query.filter_by(student_id=student_id).first()
 
@@ -163,6 +171,10 @@ def get_courses_taken(student_id):
 def get_time_slot_by_id(slot_id):
     return Time_slot.query.filter_by(slot_id=slot_id).first()
 
+
+def get_waitlist_count_for_section(section_id):
+    return Registered_in.query.filter_by(section_id=section_id, status='waitlisted').count()
+
 #Helper 
 def parse_codes(value: str) -> list[str]:
     if not value:
@@ -224,22 +236,23 @@ def add_course(student_id, section_id):
         if sec.slot_id == section.slot_id:
             return f"Time conflict with section {sec.section_id}."
         
-    if section.capacity - section.current_student_number > 5:
+    if section.current_student_number < section.capacity:
         status = "enrolled"
         msg = "Student successfully enrolled in the course."
-        
     else:
-        if section.current_student_number >= section.capacity:
-            return "Section is full. Cannot enroll."
-
-        waitlisted_count = Registered_in.query.filter_by(student_id=student_id,status='waitlisted').count()
-        if waitlisted_count == 2:
+        # No more seats; offer waitlist if student has fewer than 2 waitlists total
+        waitlisted_count = Registered_in.query.filter_by(student_id=student_id, status='waitlisted').count()
+        if waitlisted_count >= 2:
             return "Wailist is full. Cannot enroll."
         status = "waitlisted"
         msg = "Student has been waitlisted."
 
     registration = Registered_in(student_id=student_id, section_id=section_id, status=status)
     db.session.add(registration)
+    # adjust section count if we actually enrolled
+    if status == 'enrolled':
+        section.current_student_number += 1
+        db.session.add(section)
     db.session.commit()
     return msg
 
@@ -249,6 +262,12 @@ def drop_course(student_id, section_id):
     if not registration:
         return "Student is not registered in this section."
 
+    # decrement the section current_student_number if it was enrolled
+    if registration.status == 'enrolled':
+        section = Section.query.filter_by(section_id=section_id).first()
+        if section and section.current_student_number > 0:
+            section.current_student_number -= 1
+            db.session.add(section)
     db.session.delete(registration)
     db.session.commit()
     return "Course successfully dropped."
@@ -273,6 +292,11 @@ def withdraw_course(student_id, section_id):
         history = Course_history(student_id=student_id, course_code=course_code, grade="W")
         db.session.add(history)
 
+    if registration.status == 'enrolled':
+        section = Section.query.filter_by(section_id=section_id).first()
+        if section and section.current_student_number > 0:
+            section.current_student_number -= 1
+            db.session.add(section)
     db.session.delete(registration)
     db.session.commit()
     return "Course successfully withdrawn."
@@ -311,6 +335,8 @@ def create_list_of_enrolled_courses(student_id):
             Section.course_code,
             Section.instructor,
             Section.room_number,
+            Section.capacity,
+            Section.current_student_number,
             Registered_in.section_id,
             Time_slot.day,
             Time_slot.start,
@@ -335,6 +361,8 @@ def create_list_of_waitlisted_courses(student_id):
             Section.course_code,
             Section.instructor,
             Section.room_number,
+            Section.capacity,
+            Section.current_student_number,
             Registered_in.section_id,
             Time_slot.day,
             Time_slot.start,
@@ -348,4 +376,45 @@ def create_list_of_waitlisted_courses(student_id):
         .all()
     )
     return result
+
+
+def get_all_course_sections(query: str | None = None):
+    q = (
+        db.session.query(Section, Course, Time_slot)
+        .join(Course, Section.course_code == Course.course_code)
+        .join(Time_slot, Section.slot_id == Time_slot.slot_id)
+    )
+    if query:
+        sq = f"%{query}%"
+        q = q.filter(
+            (Course.course_name.ilike(sq)) |
+            (Course.course_code.ilike(sq)) |
+            (Section.instructor.ilike(sq)) |
+            (Course.course_description.ilike(sq))
+        )
+    rows = q.all()
+    sections = []
+    for sec, course, slot in rows:
+        waitlist_count = Registered_in.query.filter_by(section_id=sec.section_id, status='waitlisted').count()
+        remaining = sec.capacity - sec.current_student_number
+        enrollment_open = remaining > 0
+        sections.append({
+            "section_id": sec.section_id,
+            "course_name": course.course_name,
+            "course_code": course.course_code,
+            "prerequisite": course.prerequisite,
+            "antirequisite": course.antirequisite,
+            "description": course.course_description,
+            "instructor": sec.instructor,
+            "room_number": sec.room_number,
+            "day": slot.day,
+            "start": slot.start,
+            "end": slot.end,
+            "capacity": sec.capacity,
+            "current_student_number": sec.current_student_number,
+            "remaining": remaining,
+            "enrollment_open": enrollment_open,
+            "waitlist_count": waitlist_count,
+        })
+    return sections
 

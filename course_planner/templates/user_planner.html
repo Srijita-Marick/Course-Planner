@@ -7,8 +7,8 @@
     }
 
     .planner-container {
+        height: height: calc(100vh - 52px);
         display: flex;
-        height: 100vh;
         width: 100%;
         overflow: hidden;
     }
@@ -55,26 +55,44 @@
         background: #cde8ff;
         border-color: #4a98e8;
     }
+    .course-item.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    .small-badge {
+        display: inline-block;
+        background: #eef6ff;
+        color: #2b6fb0;
+        border-radius: 4px;
+        padding: 2px 6px;
+        font-size: 11px;
+        margin-right: 6px;
+        border: 1px solid #cfe4ff;
+    }
 
     /* Timetable Container */
     .timetable {
         flex-grow: 1;
-        padding: 15px 20px 0 20px;
+        padding: 15px 20px;
         background: #fff;
         overflow-y: auto;
+        display: flex;
+        flex-direction: column;
     }
 
     /* Grid */
     .grid {
         display: grid;
-        grid-template-columns: 100px repeat(5, 1fr);
+        grid-template-columns: 70px repeat(5, 1fr);
         border: 1px solid #ccc;
+        position: relative;
+        flex-shrink: 0;
     }
     .grid div {
         border: 1px solid #ccc;
-        padding: 5px;
-        font-size: 12x;
-        min-height: 50px;
+        padding: 3px;
+        font-size: 11x;
+        height: 30px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -88,10 +106,30 @@
         border: 1px solid #4a98e8;
         border-radius: 6px;
         padding: 6px;
-        font-size: 12px;
+        font-size: 11px;
         text-align: center;
         width: 100%;
         cursor: pointer;
+    }
+
+    #gridOverlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+    }
+    .overlay-block {
+        position: absolute;
+        box-sizing: border-box;
+        pointer-events: auto;
+        cursor: pointer;
+        transition: box-shadow 0.12s, transform 0.12s;
+    }
+    .overlay-block:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.12);
     }
 </style>
 
@@ -111,23 +149,7 @@
     <div class="timetable">
         <h2>Your Weekly Schedule</h2>
 
-        <div id="timetableGrid" class="grid">
-            <div></div>
-            <div>Monday</div>
-            <div>Tuesday</div>
-            <div>Wednesday</div>
-            <div>Thursday</div>
-            <div>Friday</div>
-
-            {% for hour in range(8, 20) %}
-                <div class="time-slot">{{ hour }}:00</div>
-                <div></div>
-                <div></div>
-                <div></div>
-                <div></div>
-                <div></div>
-            {% endfor %}
-        </div>
+        <div id="timetableGrid" class="grid"></div>
 
         <div id="message" style="margin-top:10px; font-weight:bold; color:#1565c0;"></div>
         <h3>Enrolled & Waitlisted Courses</h3>
@@ -135,4 +157,446 @@
     </div>
 </div>
 
+    <script>
+        (function() {
+            const searchBar = document.getElementById('searchBar');
+            const courseList = document.getElementById('courseList');
+            const timetableGrid = document.getElementById('timetableGrid');
+            const message = document.getElementById('message');
+            const bottomCourses = document.getElementById('bottomCourses');
+
+            const times = ["08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","12:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00"];
+            const days = ["Mon","Tue","Wed","Thu","Fri"];
+
+            function renderCodes(str) {
+                if (!str) return '<span style="color:#666; font-size:12px;">None</span>';
+                return str.split(',').map(s => `<span class="small-badge">${s.trim()}</span>`).join(' ');
+            }
+
+            function buildGrid() {
+                timetableGrid.innerHTML = '';
+                // header
+                timetableGrid.appendChild(document.createElement('div'));
+                for (const day of ['Monday','Tuesday','Wednesday','Thursday','Friday']) {
+                    const d = document.createElement('div');
+                    d.textContent = day;
+                    timetableGrid.appendChild(d);
+                }
+                // rows
+                for (let t = 0; t < times.length - 1; t++) { // skip final 20:00 line
+                    const rowLabel = document.createElement('div');
+                    rowLabel.className = 'time-slot';
+                    rowLabel.textContent = times[t];
+                    timetableGrid.appendChild(rowLabel);
+                    for (let d = 0; d < days.length; d++) {
+                        const cell = document.createElement('div');
+                        cell.dataset.timeIndex = t;
+                        cell.dataset.dayIndex = d;
+                        cell.id = `cell-${t}-${d}`;
+                        timetableGrid.appendChild(cell);
+                    }
+                }
+                // create overlay for absolute position blocks (clear any existing first)
+                let existingOverlay = document.getElementById('gridOverlay');
+                if (existingOverlay) existingOverlay.remove();
+                const overlay = document.createElement('div');
+                overlay.id = 'gridOverlay';
+                overlay.style.position = 'absolute';
+                overlay.style.top = '0';
+                overlay.style.left = '0';
+                overlay.style.width = '100%';
+                overlay.style.height = '100%';
+                overlay.style.zIndex = 10;
+                timetableGrid.appendChild(overlay);
+            }
+
+            // fetch and display courses
+            async function fetchCourses(query) {
+                const url = '/api/courses' + (query ? `?q=${encodeURIComponent(query)}` : '');
+                const res = await fetch(url);
+                const data = await res.json();
+                return data; // list of sections
+            }
+
+            function clearCourseList() {
+                courseList.innerHTML = '';
+            }
+
+            function createCourseItem(section) {
+                const div = document.createElement('div');
+                div.className = 'course-item';
+                div.dataset.sectionId = section.section_id;
+                div.dataset.start = section.start;
+                div.dataset.end = section.end;
+                div.dataset.day = section.day;
+                let enrollBtnHtml = `<button class='enrollBtn' data-section-id='${section.section_id}'>Enroll</button>`;
+                if (section.enrolled) {
+                    enrollBtnHtml = `<button class='enrollBtn' data-section-id='${section.section_id}' disabled>Enrolled</button>`;
+                    div.classList.add('disabled');
+                } else if (section.waitlisted) {
+                    enrollBtnHtml = `<button class='enrollBtn' data-section-id='${section.section_id}' disabled>Waitlisted</button>`;
+                    div.classList.add('disabled');
+                }
+                const prereqText = section.prerequisite ? section.prerequisite : '';
+                const antiText = section.antirequisite ? section.antirequisite : '';
+                const seatsText = `Seats: ${section.remaining} / ${section.capacity}`;
+                const waitlistText = `Waitlist: ${section.waitlist_count}`;
+                const seatsBadge = section.remaining > 0 ? `<span class="small-badge" style="background:#e8fff0;color:#2b7a3a;">Open</span>` : `<span class="small-badge" style="background:#ffe8e8;color:#9b2b2b;">Full</span>`;
+                const actionLabel = section.enrollment_open ? 'Enroll' : 'Join Waitlist';
+                // if waitlist is allowed but not open, we still enable the button; server will treat it as waitlist
+                if (!section.enrollment_open && section.waitlist_count >= 1000000) { /* placeholder if ever needed*/ }
+                if (section.enrolled) {
+                    enrollBtnHtml = `<button class='enrollBtn' data-section-id='${section.section_id}' disabled>Enrolled</button>`;
+                } else if (section.waitlisted) {
+                    enrollBtnHtml = `<button class='enrollBtn' data-section-id='${section.section_id}' disabled>Waitlisted</button>`;
+                } else {
+                    enrollBtnHtml = `<button class='enrollBtn' data-section-id='${section.section_id}'>${actionLabel}</button>`;
+                }
+                div.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><strong>${section.course_code} - ${section.course_name}</strong><span style="font-size:12px;">${section.instructor}</span></div><div style='margin-top:6px'>${section.day} ${section.start}-${section.end} ${seatsBadge} ${enrollBtnHtml}</div><div style='margin-top:6px; font-size:12px; color:#444;'>${seatsText} &nbsp; | &nbsp; ${waitlistText}</div><div style='margin-top:6px; font-size:12px; color:#444;'>Prereq: ${renderCodes(prereqText)} &nbsp; | &nbsp; Antireq: ${renderCodes(antiText)}</div>`;
+                div.addEventListener('click', function(e) {
+                    if (e.target.classList.contains('enrollBtn')) return; // ignore container click when button targeted
+                    toggleSelectCourse(div, section);
+                });
+                const btn = div.querySelector('.enrollBtn');
+                if (btn) {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        enrollSection(section.section_id);
+                    });
+                } else {
+                    console.debug('No enroll button found for section', section.section_id);
+                }
+                return div;
+            }
+
+            let selectedSections = {}; // key: section_id
+            let enrolledSectionIds = new Set();
+            let waitlistedSectionIds = new Set();
+
+            function toggleSelectCourse(node, section) {
+                const id = section.section_id;
+                if (selectedSections[id]) {
+                    // unselect
+                    delete selectedSections[id];
+                    node.classList.remove('selected');
+                    removeFromGrid(section);
+                } else {
+                    selectedSections[id] = section;
+                    node.classList.add('selected');
+                    addToGrid(section);
+                }
+            }
+
+            const blocksBySection = {};
+            function addToGrid(section) {
+                // Use the overlay to draw a single block that spans multiple timeslots
+                const startIndex = timeToIndex(section.start);
+                const endIndex = timeToIndex(section.end);
+                const duration = Math.max(1, endIndex - startIndex);
+                const dayIdxs = dayToIndex(section.day);
+                const overlay = document.getElementById('gridOverlay');
+                if (!overlay) return;
+                const cell0 = document.getElementById(`cell-0-0`);
+                if (!cell0) return;
+                const gridRect = timetableGrid.getBoundingClientRect();
+                const cellRect = cell0.getBoundingClientRect();
+                const colWidth = cellRect.width;
+                const rowHeight = cellRect.height;
+                blocksBySection[section.section_id] = [];
+                for (const dayIdx of dayIdxs) {
+                    const left = (cellRect.left - gridRect.left) + (dayIdx * colWidth);
+                    const top = (cellRect.top - gridRect.top) + (startIndex * rowHeight);
+                    const height = duration * rowHeight;
+                    const block = document.createElement('div');
+                    block.className = 'course-block overlay-block';
+                    block.style.left = `${left}px`;
+                    block.style.top = `${top}px`;
+                    block.style.width = `${colWidth}px`;
+                    block.style.height = `${height}px`;
+                    block.style.display = 'flex';
+                    block.style.alignItems = 'center';
+                    block.style.justifyContent = 'center';
+                    block.style.pointerEvents = 'auto';
+                    // color by enrolled/waitlisted membership if known
+                    if (enrolledSectionIds.has(section.section_id)) {
+                        block.style.background = '#00F18C';
+                        block.style.borderColor = '#008c4f';
+                    } else if (waitlistedSectionIds.has(section.section_id)) {
+                        block.style.background = '#ffe7b3';
+                        block.style.borderColor = '#e6b800';
+                    } else {
+                        block.style.background = '#cde8ff';
+                        block.style.borderColor = '#4a98e8';
+                    }
+                    block.textContent = `${section.course_code} ${section.instructor}`;
+                    // attach section metadata
+                    block.dataset.sectionId = section.section_id;
+                    block.dataset.courseCode = section.course_code;
+                    block.dataset.courseName = section.course_name || '';
+                    block.dataset.instructor = section.instructor || '';
+                    block.dataset.day = section.day || '';
+                    block.dataset.start = section.start || '';
+                    block.dataset.end = section.end || '';
+                    block.dataset.capacity = section.capacity || '';
+                    block.dataset.currentStudentNumber = section.current_student_number || '';
+                    block.dataset.waitlistCount = section.waitlist_count || 0;
+                    block.dataset.prerequisite = section.prerequisite || '';
+                    block.dataset.antirequisite = section.antirequisite || '';
+                    // attach click listener to show details
+                    block.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        showBlockDetails(block);
+                    });
+                    overlay.appendChild(block);
+                    blocksBySection[section.section_id].push(block);
+                }
+            }
+
+            function removeFromGrid(section) {
+                const blocks = blocksBySection?.[section.section_id] || [];
+                for (const b of blocks) {
+                    try { b.remove(); } catch (e) { /* ignore */ }
+                }
+                blocksBySection[section.section_id] = [];
+            }
+
+            function timeToIndex(time) {
+                const [hourStr, minStr] = time.split(':');
+                const hour = parseInt(hourStr, 10);
+                const minute = parseInt(minStr || '0', 10);
+                return (hour - 8) * 2 + Math.ceil(minute / 30);
+            }
+
+            function dayToIndex(day) {
+                if (!day) return [0];
+                if (day === 'MWF') return [0,2,4];
+                if (day === 'TTH' || day === 'TTh' || day === 'TR') return [1,3];
+                const map = { 'Mon': 0, 'Tue': 1, 'Wed': 2, 'Thu': 3, 'Fri': 4 };
+                return [map[day] ?? 0];
+            }
+
+            async function renderCourses(query) {
+                clearCourseList();
+                const sections = await fetchCourses(query);
+                if (!sections || sections.length === 0) {
+                    courseList.innerHTML = '<div style="text-align:center; padding:10px; color:#666;">No courses found</div>';
+                    return;
+                }
+                for (const s of sections) {
+                    // if enrolled or waitlisted, mark accordingly
+                    s.enrolled = enrolledSectionIds.has(s.section_id);
+                    s.waitlisted = waitlistedSectionIds.has(s.section_id);
+                    const node = createCourseItem(s);
+                    courseList.appendChild(node);
+                }
+            }
+
+            // enroll
+            async function enrollSection(section_id) {
+                console.debug('enrollSection called for', section_id);
+                const btn = document.querySelector(`.enrollBtn[data-section-id='${section_id}']`);
+                if (btn) btn.disabled = true;
+                message.textContent = '';
+                const res = await fetch('/api/enroll', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ section_id })
+                });
+                let data = null;
+                try {
+                    data = await res.json();
+                } catch (err) {
+                    console.error('Error parsing JSON response from /api/enroll', err);
+                    message.textContent = 'Server response error';
+                    if (btn) btn.disabled = false;
+                    return;
+                }
+                console.debug('Enroll API response', res.status, data);
+                if (res.status === 401) {
+                    message.textContent = data.error || 'Unauthorized, please log in or complete profile.';
+                    if (btn) btn.disabled = false;
+                    return;
+                }
+                if (res.status !== 200) {
+                    message.textContent = data.error || data.message || 'Unable to enroll';
+                    if (btn) btn.disabled = false;
+                    return;
+                }
+                message.innerHTML = (data.message || 'Success') + " <a href='/home' style='margin-left:8px;'>View My Schedule</a>";
+                // refresh
+                await renderEnrolled();
+                await renderCourses(searchBar.value.trim());
+                if (btn) btn.disabled = false;
+            }
+
+            async function renderEnrolled() {
+                const res = await fetch('/api/enrolled');
+                if (res.status === 401) {
+                    bottomCourses.innerHTML = '<div>Please login to use planner</div>';
+                    return;
+                }
+                const d = await res.json();
+                bottomCourses.innerHTML = '';
+                    // clear previous grid and rebuild to avoid duplicates
+                        enrolledSectionIds.clear();
+                        waitlistedSectionIds.clear();
+                        buildGrid();
+                        // remove any overlay blocks stored earlier
+                        for (const k of Object.keys(blocksBySection)) {
+                        const arr = blocksBySection[k] || [];
+                        for (const el of arr) { try { el.remove(); } catch (e) {} }
+                        delete blocksBySection[k];
+                        }
+                const eH = document.createElement('div');
+                eH.innerHTML = '<strong>Enrolled</strong>';
+                bottomCourses.appendChild(eH);
+                    for (const r of d.enrolled) {
+                    const row = document.createElement('div');
+                    row.style.marginBottom = '6px';
+                        const seatsText = `Seats: ${r.current_student_number} / ${r.capacity}`;
+                        const waitlistText = `Waitlist: ${r.waitlist_count ?? 0}`;
+                        const seatsBadge = (r.capacity - r.current_student_number) > 0 ? `<span class="small-badge" style="background:#e8fff0;color:#2b7a3a;">Open</span>` : `<span class="small-badge" style="background:#ffe8e8;color:#9b2b2b;">Full</span>`;
+                        row.innerHTML = `<div style='display:flex; justify-content:space-between; align-items:center;'><span>${r.course_code} ${r.course_name} (${r.day} ${r.start}-${r.end})</span><button class='dropBtn' data-section-id='${r.section_id}'>Drop</button></div><div style='margin-top:4px; font-size:12px; color:#444;'>${seatsBadge} ${seatsText} &nbsp; | &nbsp; ${waitlistText}</div>`;
+                    const btn = row.querySelector('.dropBtn');
+                    btn.addEventListener('click', async () => {
+                        await dropSection(r.section_id);
+                    });
+                    bottomCourses.appendChild(row);
+                    // also show on grid as enrolled with a different colour
+                        enrolledSectionIds.add(r.section_id);
+                        addToGrid(r);
+                }
+                const wH = document.createElement('div');
+                wH.innerHTML = '<strong>Waitlisted</strong>';
+                bottomCourses.appendChild(wH);
+                    for (const r of d.waitlisted) {
+                    const row = document.createElement('div');
+                    row.style.marginBottom = '6px';
+                        const seatsText = `Seats: ${r.current_student_number} / ${r.capacity}`;
+                        const waitlistText = `Waitlist: ${r.waitlist_count ?? 0}`;
+                        const seatsBadge = (r.capacity - r.current_student_number) > 0 ? `<span class="small-badge" style="background:#e8fff0;color:#2b7a3a;">Open</span>` : `<span class="small-badge" style="background:#ffe8e8;color:#9b2b2b;">Full</span>`;
+                        row.innerHTML = `<div style='display:flex; justify-content:space-between; align-items:center;'><span>${r.course_code} ${r.course_name} (${r.day} ${r.start}-${r.end})</span></div><div style='margin-top:4px; font-size:12px; color:#444;'>${seatsBadge} ${seatsText} &nbsp; | &nbsp; ${waitlistText}</div>`;
+                    bottomCourses.appendChild(row);
+                    addToGrid(r);
+                        waitlistedSectionIds.add(r.section_id);
+                }
+                // refresh course list to reflect disabled enroll buttons
+                renderCourses(searchBar.value.trim());
+            }
+
+            async function dropSection(section_id) {
+                console.debug('dropSection called for', section_id);
+                message.textContent = '';
+                const res = await fetch('/api/drop', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ section_id }) });
+                let data = null;
+                try {
+                    data = await res.json();
+                } catch (err) {
+                    console.error('Error parsing JSON response from /api/drop', err);
+                    message.textContent = 'Server response error';
+                    return;
+                }
+                console.debug('Drop API response', res.status, data);
+                if (res.status === 401) {
+                    message.textContent = data.error || 'Unauthorized, please log in.';
+                    return;
+                }
+                if (res.status !== 200) {
+                    message.textContent = data.error || data.message || 'Unable to drop';
+                    return;
+                }
+                message.textContent = data.message || 'Success';
+                await renderEnrolled();
+                await renderCourses(searchBar.value.trim());
+            }
+
+            // Modal creation & handling
+            function createBlockDetailsModal() {
+                if (document.getElementById('blockDetailsModal')) return;
+                const modal = document.createElement('div');
+                modal.id = 'blockDetailsModal';
+                modal.style.position = 'fixed';
+                modal.style.left = '50%';
+                modal.style.top = '50%';
+                modal.style.transform = 'translate(-50%, -50%)';
+                modal.style.minWidth = '280px';
+                modal.style.background = 'white';
+                modal.style.border = '1px solid #ccc';
+                modal.style.padding = '12px';
+                modal.style.zIndex = 2000;
+                modal.style.boxShadow = '0 8px 24px rgba(0,0,0,0.2)';
+                modal.style.display = 'none';
+                modal.innerHTML = `
+                    <div id='blockModalHeader' style='display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;'>
+                        <div id='blockModalTitle' style='font-weight:bold'></div>
+                        <button id='blockModalClose' style='background:none;border:none; font-size:16px; cursor:pointer'>✕</button>
+                    </div>
+                    <div id='blockModalBody' style='font-size:14px; color:#333; margin-bottom:8px;'></div>
+                    <div style='display:flex; gap:8px; justify-content:flex-end; align-items:center;'>
+                        <button id='blockModalDrop' style='background:#c62828;color:white;border:none;border-radius:6px;padding:8px 12px; cursor:pointer;'>Drop</button>
+                        <button id='blockModalCloseBtn' style='background:#eee;border:none;border-radius:6px;padding:8px 12px; cursor:pointer;'>Close</button>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+                const close = modal.querySelector('#blockModalClose');
+                const closeBtn = modal.querySelector('#blockModalCloseBtn');
+                close.addEventListener('click', () => { modal.style.display = 'none'; });
+                closeBtn.addEventListener('click', () => { modal.style.display = 'none'; });
+                modal.addEventListener('click', (e) => e.stopPropagation());
+                // auto hide on outside click
+                document.addEventListener('click', () => { modal.style.display = 'none'; });
+            }
+
+            function showBlockDetails(block) {
+                const modal = document.getElementById('blockDetailsModal');
+                if (!modal) return;
+                const title = modal.querySelector('#blockModalTitle');
+                const body = modal.querySelector('#blockModalBody');
+                const dropBtn = modal.querySelector('#blockModalDrop');
+                const sectionId = parseInt(block.dataset.sectionId, 10);
+                title.textContent = `${block.dataset.courseCode} - ${block.dataset.courseName}`;
+                body.innerHTML = `
+                    <div><strong>Instructor:</strong> ${block.dataset.instructor}</div>
+                    <div><strong>Time:</strong> ${block.dataset.day} ${block.dataset.start}-${block.dataset.end}</div>
+                    <div><strong>Seats:</strong> ${block.dataset.currentStudentNumber} / ${block.dataset.capacity}</div>
+                    <div><strong>Waitlist:</strong> ${block.dataset.waitlistCount}</div>
+                    <div style='margin-top:6px'><strong>Prereq:</strong> ${renderCodes(block.dataset.prerequisite || '')}</div>
+                    <div style='margin-top:4px'><strong>Antireq:</strong> ${renderCodes(block.dataset.antirequisite || '')}</div>
+                `;
+                dropBtn.onclick = async function(e) {
+                    e.preventDefault();
+                    // confirm
+                    if (!confirm('Drop this course?')) return;
+                    await dropSection(sectionId);
+                    modal.style.display = 'none';
+                };
+                modal.style.display = 'block';
+            }
+
+            courseList.addEventListener('click', function(e) {
+                const btn = e.target.closest('.enrollBtn');
+                if (btn) {
+                    const sectionId = parseInt(btn.dataset.sectionId, 10);
+                    if (!Number.isNaN(sectionId)) {
+                        enrollSection(sectionId);
+                    } else {
+                        console.warn('Invalid section id on enrollBtn', btn.dataset.sectionId);
+                    }
+                }
+            });
+
+            searchBar.addEventListener('input', (e) => {
+                const q = e.target.value.trim();
+                if (q.length === 0) {
+                    renderCourses();
+                } else {
+                    renderCourses(q);
+                }
+            });
+
+            buildGrid();
+            renderCourses();
+            renderEnrolled();
+            createBlockDetailsModal();
+        })();
+    </script>
 {% endblock %}

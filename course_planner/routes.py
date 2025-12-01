@@ -6,6 +6,7 @@ from flask import render_template, request, session, url_for, redirect, flash
 from course_planner import app
 import course_planner.services as services
 from flask import jsonify
+from flask import abort
 
 @app.route("/")
 @app.route("/welcome")
@@ -66,7 +67,11 @@ def mfa():
 
     username = session["temp_user"]
     if request.method == "GET":
-        email = services.get_account_by_username(username).email
+        account = services.get_account_by_username(username)
+        if not account:
+            flash("Invalid account")
+            return redirect(url_for("login"))
+        email = account.email
         session["code"] = services.get_2fa_code(email)
         return render_template("mfa.html", title="Authenticate")
 
@@ -78,15 +83,32 @@ def mfa():
         input_code = request.form["mfa"]
         if int(code) == int(input_code):
             session["logged_in_user"] = username
-            session["password"] = services.get_account_by_username(username).password
-            session["name"] = services.get_student_by_username(username).name
-            session["email"] = services.get_account_by_username(username).email
-            session["student_id"] = services.get_student_by_username(username).student_id
-            session["degree"] = services.get_student_by_username(username).degree
-            session["year"] = services.get_student_by_username(username).year_of_study
+            account = services.get_account_by_username(username)
+            session["password"] = account.password if account else None
+            student = services.get_student_by_username(username)
+            if student:
+                session["name"] = student.name
+                session["email"] = account.email if account else None
+                session["student_id"] = student.student_id
+                session["degree"] = student.degree
+                session["year"] = student.year_of_study
+            else:
+                # no student record exists; create a minimal student profile automatically
+                new_id = services.get_next_student_id()
+                new_student = services.create_student(username=username, student_id=new_id, name=account.username if account else username,
+                                                        email=account.email if account else '', degree='Computer Science', year_of_study=1)
+                session["name"] = new_student.name
+                session["email"] = new_student.email
+                session["student_id"] = new_student.student_id
+                session["degree"] = new_student.degree
+                session["year"] = new_student.year_of_study
             session.pop("temp_user", None)
             session.pop("code", None)
-            return redirect(url_for('home'))
+            # If the user has no student profile, redirect to account settings, otherwise home
+            if session.get("student_id"):
+                return redirect(url_for('home'))
+            else:
+                return redirect(url_for('account'))
         return render_template("mfa.html", title="Authenticate")
 
 
@@ -149,6 +171,10 @@ def home():
     if not username:
         return redirect(url_for("login"))
 
+    # If student profile missing, redirect to account page to set up profile
+    if not session.get("student_id"):
+        return redirect(url_for("account"))
+
     enrolled_courses = services.create_list_of_enrolled_courses(session["student_id"])
     waitlisted_courses = services.create_list_of_waitlisted_courses(session["student_id"])
     courseList = []
@@ -189,9 +215,17 @@ def account():
             return redirect(url_for("account"))
         else:
             services.reset_account_password_by_username(username, password)
-            services.change_student_name_by_username(username, name)
-            services.change_student_degree_by_username(username, degree)
-            services.change_student_year_by_username(username, year)
+            # If there's no student profile, create one
+            student = services.get_student_by_username(username)
+            if not student:
+                # create a new unique student_id
+                new_id = services.get_next_student_id()
+                services.create_student(username, new_id, name, request.form["email"], degree, int(year))
+                session["student_id"] = new_id
+            else:
+                services.change_student_name_by_username(username, name)
+                services.change_student_degree_by_username(username, degree)
+                services.change_student_year_by_username(username, int(year))
             session["password"] = password
             session["name"] = name
             session["degree"] = degree
@@ -224,3 +258,89 @@ def planner():
         return redirect(url_for("login"))
 
     return render_template("user_planner.html", title="Course Planner")
+
+@app.route('/api/courses', methods=['GET'])
+def api_courses():
+    q = request.args.get('q')
+    sections = services.get_all_course_sections(q)
+    return jsonify(sections)
+
+
+@app.route('/api/enrolled', methods=['GET'])
+def api_enrolled():
+    if not session.get('student_id'):
+        return jsonify({'error': 'Unauthorized'}), 401
+    sid = session['student_id']
+    enrolled = services.create_list_of_enrolled_courses(sid)
+    waitlisted = services.create_list_of_waitlisted_courses(sid)
+    # convert objects to dictionaries for JSON
+    def serialize_row(row):
+        return {
+            'course_name': row.course_name,
+            'course_description': row.course_description,
+            'prerequisite': row.prerequisite,
+            'antirequisite': row.antirequisite,
+            'course_code': row.course_code,
+            'instructor': row.instructor,
+            'room_number': row.room_number,
+            'section_id': row.section_id,
+            'day': row.day,
+            'start': row.start,
+            'end': row.end,
+            'capacity': getattr(row, 'capacity', None),
+            'current_student_number': getattr(row, 'current_student_number', None),
+            'waitlist_count': services.get_waitlist_count_for_section(row.section_id) if row and getattr(row, 'section_id', None) else 0,
+        }
+    return jsonify({
+        'enrolled': [serialize_row(r) for r in enrolled],
+        'waitlisted': [serialize_row(r) for r in waitlisted]
+    })
+
+
+@app.route('/api/enroll', methods=['POST'])
+def api_enroll():
+    if not session.get('student_id'):
+        return jsonify({'error': 'Unauthorized'}), 401
+    sid = session['student_id']
+    data = request.get_json() or {}
+    section_id = data.get('section_id')
+    try:
+        section_id = int(section_id)
+    except Exception:
+        return jsonify({'error': 'Invalid section_id'}), 400
+    if not section_id:
+        return jsonify({'error': 'Missing section_id'}), 400
+    app.logger.info(f"Enroll request student={sid} section={section_id}")
+    msg = services.add_course(sid, section_id)
+    app.logger.info(f"Enroll result: {msg}")
+    # return the current section state, waitlist and remaining seats
+    section = services.get_section_by_id(section_id)
+    waitlist_count = services.get_waitlist_count_for_section(section_id)
+    remaining = None
+    if section:
+        remaining = section.capacity - section.current_student_number
+    return jsonify({'message': msg, 'section': {'section_id': section_id, 'remaining': remaining, 'waitlist_count': waitlist_count}})
+
+
+@app.route('/api/drop', methods=['POST'])
+def api_drop():
+    if not session.get('student_id'):
+        return jsonify({'error': 'Unauthorized'}), 401
+    sid = session['student_id']
+    data = request.get_json() or {}
+    section_id = data.get('section_id')
+    try:
+        section_id = int(section_id)
+    except Exception:
+        return jsonify({'error': 'Invalid section_id'}), 400
+    if not section_id:
+        return jsonify({'error': 'Missing section_id'}), 400
+    app.logger.info(f"Drop request student={sid} section={section_id}")
+    msg = services.drop_course(sid, section_id)
+    app.logger.info(f"Drop result: {msg}")
+    section = services.get_section_by_id(section_id)
+    waitlist_count = services.get_waitlist_count_for_section(section_id)
+    remaining = None
+    if section:
+        remaining = section.capacity - section.current_student_number
+    return jsonify({'message': msg, 'section': {'section_id': section_id, 'remaining': remaining, 'waitlist_count': waitlist_count}})
