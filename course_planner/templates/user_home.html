@@ -89,10 +89,6 @@
         background: white;
     }
     
-    .start-cell {
-        /*border-top: 1px solid #333333;*/
-    }
-    
     .cell-content {
         margin: 0;
         font-size: 0.7em;
@@ -114,37 +110,37 @@
         <div class="col-md">
             <div class="row content-section">
                 <div class="col-md-5">
-                    <h1 class="account-heading" style="margin-bottom: 10px">Hi, {{ username }}!</h1>
-<!--                    <h1 id="random-kaomoji">:D</h1>-->
-<!--                    <script>-->
-<!--                        const random = Math.floor(Math.random() * 4)-->
-<!--                            switch (random) {-->
-<!--                                case 0:-->
-<!--                                    document.getElementById("random-kaomoji").innerText = ":D";-->
-<!--                                    break;-->
-<!--                                case 1:-->
-<!--                                    document.getElementById("random-kaomoji").innerText = "≽^-⩊-^≼ ⟆";-->
-<!--                                    break;-->
-<!--                                case 2:-->
-<!--                                    document.getElementById("random-kaomoji").innerText = "⸜(  ˃ ᵕ ˂)⸝♡";-->
-<!--                                    break;-->
-<!--                                case 3:-->
-<!--                                    document.getElementById("random-kaomoji").innerText = "٩(ˊᗜˋ*)و ♡";-->
-<!--                                    break;-->
-<!--                                case 3:-->
-<!--                                    document.getElementById("random-kaomoji").innerText = "(˶˃ ᵕ ˂˶)";-->
-<!--                                    break;-->
-<!--                            }-->
-<!--                    </script>-->
+                    <h1 class="account-heading" style="margin-bottom: 10px">Hi, {{ session["logged_in_user"] }}!</h1>
+                    <h1 id="random-kaomoji">:D</h1>
+                    <script>
+                        const random = Math.floor(Math.random() * 4)
+                            switch (random) {
+                                case 0:
+                                    document.getElementById("random-kaomoji").innerText = ":D";
+                                    break;
+                                case 1:
+                                    document.getElementById("random-kaomoji").innerText = "≽^-⩊-^≼ ⟆";
+                                    break;
+                                case 2:
+                                    document.getElementById("random-kaomoji").innerText = "⸜(  ˃ ᵕ ˂)⸝♡";
+                                    break;
+                                case 3:
+                                    document.getElementById("random-kaomoji").innerText = "٩(ˊᗜˋ*)و ♡";
+                                    break;
+                                case 3:
+                                    document.getElementById("random-kaomoji").innerText = "(˶˃ ᵕ ˂˶)";
+                                    break;
+                            }
+                    </script>
                 </div>
                 <div class="col-md-7">
-                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">{{ name }}</p>
-                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">{{ email }}</p>
-                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">{{ student_id }}</p>
-                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">{{ degree }}</p>
+                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">{{ session["name"] }}</p>
+                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">{{ session["email"] }}</p>
+                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">{{ session["student_id"] }}</p>
+                    <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0">{{ session["degree"] }}</p>
                     <p class="text-body-secondary" style="margin-top: 3px; margin-bottom: 0" id="year-text">year</p>
                      <script>
-                            const yearInt = {{ year | tojson}};
+                            const yearInt = {{ session["year"] | tojson}};
                             switch (yearInt) {
                                 case (1):
                                     document.getElementById("year-text").innerText = "1st year";
