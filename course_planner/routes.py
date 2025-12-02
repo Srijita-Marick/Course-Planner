@@ -33,7 +33,7 @@ def signup():
         password = request.form["password"]
         sign_up = services.create_account(username, email, password)
         if not sign_up:
-            flash("Sign up unsuccessful", "danger")
+            flash("Sign up unsuccessful, username or email might be taken already", "danger")
             return redirect(url_for("signup"))
         flash("Sign up successful", "success")
         session["temp_user"] = username
@@ -93,7 +93,7 @@ def mfa():
                 session["email"] = account.email if account else None
                 session["student_id"] = student.student_id
                 session["degree"] = student.degree
-                session["year"] = student.year_of_study
+                session["year_of_study"] = student.year_of_study
             elif admin:
                 session["admin_username"] = username
                 session["admin_name"] = admin.admin_name
@@ -108,7 +108,7 @@ def mfa():
                 session["email"] = new_student.email
                 session["student_id"] = new_student.student_id
                 session["degree"] = new_student.degree
-                session["year"] = new_student.year_of_study
+                session["year_of_study"] = new_student.year_of_study
             session.pop("temp_user", None)
             session.pop("code", None)
             # If the user has no student profile, redirect to account settings, otherwise home
@@ -193,9 +193,7 @@ def home():
     for course in waitlisted_courses:
         courseList.append([course.course_name, course.course_code, course.instructor, course.room_number, course.day, course.start, course.end])
     schedule, schedule_cells, times, days, cell_colour = schedule_from_courses(courseList)
-    return render_template("user_home.html", username=session["logged_in_user"], name=session["name"],
-                           email=session["email"], student_id=session["student_id"], degree=session["degree"],
-                           year=session["year"],
+    return render_template("user_home.html", username=session["logged_in_user"],
                            title="Home", schedule=schedule, schedule_cells=schedule_cells, times=times, days=days, cell_colour=cell_colour)
 
 
@@ -232,42 +230,71 @@ def account():
 
     if request.method == "POST":
         email = request.form["email"]
-        password = request.form["password"]
-        confirm_password = request.form["confirm_password"]
         name = request.form["name"]
         degree = request.form["degree"]
-        year = request.form["year"]
+        year = request.form["year_of_study"]
 
-        if password != confirm_password:
-            flash("Passwords don't match", "danger")
-            return redirect(url_for("account"))
+        # If there's no student profile, create one
+        student = services.get_student_by_username(username)
+        if not student:
+            # create a new unique student_id
+            new_id = services.get_next_student_id()
+            services.create_student(username, new_id, name, request.form["email"], degree, int(year))
+            session["student_id"] = new_id
         else:
-            services.reset_account_password_by_username(username, password)
-            # If there's no student profile, create one
-            student = services.get_student_by_username(username)
-            if not student:
-                # create a new unique student_id
-                new_id = services.get_next_student_id()
-                services.create_student(username, new_id, name, request.form["email"], degree, int(year))
-                session["student_id"] = new_id
-            else:
-                services.change_student_name_by_username(username, name)
-                services.change_student_degree_by_username(username, degree)
-                services.change_student_year_by_username(username, int(year))
-            session["name"] = name
-            session["degree"] = degree
-            session["year"] = year
-            change_email = services.change_account_email_by_username(username, email)
-            if not change_email:
-                flash("Error: Could not change email, email might be taken already", "danger")
-            else:
-                session["email"] = email
-                # flash.message = "Successfully changed email"
-            flash("Successfully changed account details", "success")
+            error = False
+            changed = False
+            if email != session["email"]:
+                change_email = services.change_account_email_by_username(username, email)
+                if not change_email:
+                    flash("Error: Could not change email, email might be taken already", "danger")
+                    error = True
+                else:
+                    session["email"] = email
+                    changed = True
+
+            if not error:
+                if name != session["name"]:
+                    services.change_student_name_by_username(username, name)
+                    session["name"] = name
+                    changed = True
+
+                if degree != session["degree"]:
+                    services.change_student_degree_by_username(username, degree)
+                    session["degree"] = degree
+                    changed = True
+
+                if year != session["year_of_study"]:
+                    services.change_student_year_by_username(username, int(year))
+                    session["year_of_study"] = year
+                    changed = True
+
+                if changed:
+                    flash("Successfully changed account details", "success")
+
             return redirect(url_for("account"))
 
     return render_template("user_settings.html", title="Account")
 
+
+@app.route("/password", methods=["POST", "GET"])
+def password():
+    username = session.get("logged_in_user")
+    if not username:
+        return redirect(url_for("login"))
+
+    if request.method == "POST":
+        password = request.form["password"]
+        confirm_password = request.form["confirm_password"]
+
+        if password != confirm_password:
+            flash("Passwords don't match", "danger")
+        else:
+            services.reset_account_password_by_username(username, password)
+            flash("Successfully changed password", "success")
+            return redirect(url_for("password"))
+
+    return render_template("user_password.html", title="Password")
 
 @app.route("/planner")
 def planner():
