@@ -508,3 +508,24 @@ def admin_update_grade():
     else:
         flash(result, 'danger')
     return redirect(url_for('admin_home'))
+
+# The following are simply to test if the error pages are working
+# NOTE: These pages are for testing purposes only
+@app.route("/test-400")
+def test_400():
+    from flask import abort
+    abort(400)
+
+@app.route("/test-401")
+def test_401():
+    from flask import abort
+    abort(401)
+
+@app.route("/test-404")
+def test_404():
+    from flask import abort
+    abort(404)
+
+@app.route("/test-500")
+def test_500():
+    x = 1 / 0

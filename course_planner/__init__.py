@@ -17,4 +17,7 @@ app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db.init_app(app)
 migrate.init_app(app, db)
 
-from course_planner import routes
+from course_planner.errors.handlers import errors
+app.register_blueprint(errors)
+
+from course_planner.main import routes
