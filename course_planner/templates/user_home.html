@@ -17,11 +17,12 @@
 <style>
     .history-section {
         margin-top: 3rem;
+        padding-bottom: 0;
     }
     
     .history-table {
         width: 100%;
-        /*border: 1px solid #333333;*/
+        margin-bottom: 1rem;
     }
     
     .history-thead {
@@ -29,41 +30,51 @@
         color: white;
         font-weight: bold;
         padding-left: 0.2rem;
-        /*border: 1px solid #333333;*/
     }
     
     .h-cell {
         background: white;
-        /*border: 1px solid #333333;*/
         padding-left: 0.2rem;
     }
 </style>
 
-<div class="history-section content-section">
+<div class="history-section content-section" id="history-section">
     <h3>Course History</h3>
     <table class="history-table" id="history-table">
-        <thead>
-        <th class="history-thead">Course</th>
-        <th class="history-thead">Grade</th>
-        </thead>
         <tbody>
-        <script>
-            const historyTable = document.getElementById("history-table");
-            const courseHistoryList = {{course_history_list | tojson}};
-            for (let i = 0; i < courseHistoryList.length; i++) {
-                const course_code = courseHistoryList[i][0];
-                const grade = courseHistoryList[i][1];
-
-                const newRow = historyTable.insertRow();
-                const courseCell = newRow.insertCell();
-                courseCell.classList.add("h-cell");
-                courseCell.innerText = course_code;
-                const gradeCell = newRow.insertCell();
-                gradeCell.classList.add("h-cell");
-                gradeCell.innerText = grade;
-            }
+            <script>
+                const historyTable = document.getElementById("history-table");
+                const courseHistoryList = {{course_history_list | tojson}};
+                if (courseHistoryList.length > 0) {
+                    let thead = historyTable.createTHead();
+                    const headerRow = thead.insertRow();
+                    const courseHeader = headerRow.insertCell();
+                    courseHeader.innerText = "Course";
+                    courseHeader.classList.add("history-thead");
+                    const gradeHeader = headerRow.insertCell();
+                    gradeHeader.innerText = "Grade";
+                    gradeHeader.classList.add("history-thead");
+                    
+                    for (let i = 0; i < courseHistoryList.length; i++) {
+                        const course_code = courseHistoryList[i][0];
+                        const grade = courseHistoryList[i][1];
         
-        </script>
+                        const newRow = historyTable.insertRow();
+                        const courseCell = newRow.insertCell();
+                        courseCell.classList.add("h-cell");
+                        courseCell.innerText = course_code;
+                        const gradeCell = newRow.insertCell();
+                        gradeCell.classList.add("h-cell");
+                        gradeCell.innerText = grade;
+                    }
+                } else {
+                    const historySection = document.getElementById("history-section");
+                    const p = document.createElement("p");
+                    p.classList.add("text-body-secondary");
+                    p.innerText = "No course taken yet"
+                    historySection.appendChild(p);
+                }
+            </script>
         </tbody>
     </table>
 </div>
