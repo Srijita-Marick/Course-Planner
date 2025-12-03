@@ -27,7 +27,7 @@
         /*background-image: linear-gradient(to right, #004c2c, #00e493);*/
         background-image: radial-gradient(#05673d 10%, #004c2c);
         /*background-color: #004c2c;*/
-        margin-bottom: 1rem;
+        margin-bottom: 0;
     }
 
     .top-nav a {
@@ -37,6 +37,10 @@
         color: white !important;
         padding-left: 0.6rem;
         padding-right: 0.6rem;
+    }
+    
+    .top-nav a:hover {
+        filter: drop-shadow(4px 4px 5px #151515);
     }
 </style>
 
@@ -56,6 +60,16 @@
 </div>
 
 <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    
     <div class="{% if request.endpoint != 'planner' %}container{% endif %}">
         {% block content %}{% endblock %}
     </div>

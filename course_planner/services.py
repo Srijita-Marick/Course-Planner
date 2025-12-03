@@ -19,6 +19,9 @@ def get_system_admin_by_username(username):
 def create_account(username, email, password, mfa=''):
     hashed_password = generate_password_hash(password)
 
+    if get_account_by_username(username) or get_account_by_email(email):
+        return None
+
     account = Account(username=username, email=email,password=hashed_password, mfa=mfa)
     db.session.add(account)
     db.session.commit()
@@ -76,9 +79,10 @@ def reset_account_password_by_email(email, new_password):
 def change_account_email_by_username(username, new_email):
     account = get_account_by_username(username)
     if account:
-        account.email = new_email
-        db.session.commit()
-        return account
+        if not get_account_by_email(new_email):
+            account.email = new_email
+            db.session.commit()
+            return account
     return None
 
 # Student
