@@ -290,15 +290,6 @@ def password():
 
 @app.route("/planner")
 def planner():
-    '''# Get the logged-in user from session
-    username = session.get("logged_in_user")
-    if not username:
-        return redirect(url_for("login"))
-
-    # Get student ID from username
-    student = services.get_student_by_username(username)
-    if not student:
-        return redirect(url_for("home"))'''
     if "logged_in_user" not in session:
         return redirect(url_for("login"))
 
