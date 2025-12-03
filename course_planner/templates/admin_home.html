@@ -1,0 +1,343 @@
+{% extends "admin_layout.html" %}
+{% block content %}
+
+<style>
+    body {
+        background-color: #f7f7f7;
+    }
+
+    .admin-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .admin-header {
+        text-align: center;
+        color: #004c2c;
+        margin-bottom: 30px;
+    }
+
+    .form-section {
+        background-color: #fff;
+        padding: 20px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .form-section h3 {
+        color: #004c2c;
+        margin-bottom: 15px;
+        border-bottom: 2px solid #00693f;
+        padding-bottom: 10px;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 5px;
+        color: #333;
+    }
+
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: #00693f;
+    }
+
+    .submit-btn {
+        width: 100%;
+        padding: 12px;
+        background-color: #004c2c;
+        color: white;
+        font-weight: bold;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 16px;
+        margin-top: 10px;
+    }
+
+    .submit-btn:hover {
+        background-color: #00693f;
+    }
+
+    .two-column {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    @media (max-width: 768px) {
+        .two-column {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .alert {
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 4px;
+    }
+
+    .alert-success {
+        background-color: #d4edda;
+        border: 1px solid #c3e6cb;
+        color: #155724;
+    }
+
+    .alert-danger {
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+        color: #721c24;
+    }
+</style>
+
+<div class="admin-container">
+    <h1 class="admin-header">Admin Dashboard</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="two-column">
+        <!-- Remove Student from Course -->
+        <div class="form-section">
+            <h3>Remove Student from Course</h3>
+            <form method="POST" action="{{ url_for('admin_remove_student') }}">
+                <div class="form-group">
+                    <label for="remove_student_id">Student ID</label>
+                    <input type="text" id="remove_student_id" name="student_id" required>
+                </div>
+                <div class="form-group">
+                    <label for="remove_section_id">Section ID</label>
+                    <input type="text" id="remove_section_id" name="section_id" required>
+                </div>
+                <button type="submit" class="submit-btn">Remove Student</button>
+            </form>
+        </div>
+
+        <!-- Add Student to Course -->
+        <div class="form-section">
+            <h3>Add Student to Course</h3>
+            <form method="POST" action="{{ url_for('admin_add_student') }}">
+                <div class="form-group">
+                    <label for="add_student_id">Student ID</label>
+                    <input type="text" id="add_student_id" name="student_id" required>
+                </div>
+                <div class="form-group">
+                    <label for="add_section_id">Section ID</label>
+                    <input type="text" id="add_section_id" name="section_id" required>
+                </div>
+                <button type="submit" class="submit-btn">Add Student</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Swap Two Students -->
+    <div class="form-section">
+        <h3>Swap Two Students' Sections</h3>
+        <form method="POST" action="{{ url_for('admin_swap_students') }}">
+            <div class="two-column">
+                <div>
+                    <div class="form-group">
+                        <label for="student1_id">Student 1 ID</label>
+                        <input type="text" id="student1_id" name="student1_id" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="student1_section_id">Student 1 Section ID</label>
+                        <input type="text" id="student1_section_id" name="student1_section_id" required>
+                    </div>
+                </div>
+                <div>
+                    <div class="form-group">
+                        <label for="student2_id">Student 2 ID</label>
+                        <input type="text" id="student2_id" name="student2_id" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="student2_section_id">Student 2 Section ID</label>
+                        <input type="text" id="student2_section_id" name="student2_section_id" required>
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="submit-btn">Swap Students</button>
+        </form>
+    </div>
+
+    <div class="two-column">
+        <!-- Update Class Capacity -->
+        <div class="form-section">
+            <h3>Update Class Capacity</h3>
+            <form method="POST" action="{{ url_for('admin_update_capacity') }}">
+                <div class="form-group">
+                    <label for="capacity_section_id">Section ID</label>
+                    <input type="text" id="capacity_section_id" name="section_id" required>
+                </div>
+                <div class="form-group">
+                    <label for="new_capacity">New Capacity</label>
+                    <input type="number" id="new_capacity" name="new_capacity" min="1" required>
+                </div>
+                <button type="submit" class="submit-btn">Update Capacity</button>
+            </form>
+        </div>
+
+        <!-- Update Course Prerequisites -->
+        <div class="form-section">
+            <h3>Update Course Prerequisites</h3>
+            <form method="POST" action="{{ url_for('admin_update_prerequisites') }}">
+                <div class="form-group">
+                    <label for="prereq_section_id">Section ID</label>
+                    <input type="text" id="prereq_section_id" name="section_id" required>
+                </div>
+                <div class="form-group">
+                    <label for="prerequisites">Prerequisites</label>
+                    <input type="text" id="prerequisites" name="prerequisites" placeholder="e.g., CPSC101,CPSC102" required>
+                </div>
+                <button type="submit" class="submit-btn">Update Prerequisites</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="two-column">
+        <!-- Update Course Antirequisites -->
+        <div class="form-section">
+            <h3>Update Course Antirequisites</h3>
+            <form method="POST" action="{{ url_for('admin_update_antirequisites') }}">
+                <div class="form-group">
+                    <label for="antireq_section_id">Section ID</label>
+                    <input type="text" id="antireq_section_id" name="section_id" required>
+                </div>
+                <div class="form-group">
+                    <label for="antirequisites">Antirequisites</label>
+                    <input type="text" id="antirequisites" name="antirequisites" placeholder="e.g., CPSC201,CPSC202" required>
+                </div>
+                <button type="submit" class="submit-btn">Update Antirequisites</button>
+            </form>
+        </div>
+
+        <!-- Update Room -->
+        <div class="form-section">
+            <h3>Update Room</h3>
+            <form method="POST" action="{{ url_for('admin_update_room') }}">
+                <div class="form-group">
+                    <label for="room_section_id">Section ID</label>
+                    <input type="text" id="room_section_id" name="section_id" required>
+                </div>
+                <div class="form-group">
+                    <label for="new_room">New Room Number</label>
+                    <input type="text" id="new_room" name="new_room" placeholder="e.g., ICT 121" required>
+                </div>
+                <button type="submit" class="submit-btn">Update Room</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Update Time of Section -->
+    <div class="form-section">
+        <h3>Update Time of Section</h3>
+        <form method="POST" action="{{ url_for('admin_update_time') }}">
+            <div class="form-group">
+                <label for="time_section_id">Section ID</label>
+                <input type="text" id="time_section_id" name="section_id" required>
+            </div>
+            <div class="two-column">
+                <div class="form-group">
+                    <label for="start_time">Start Time</label>
+                    <input type="time" id="start_time" name="start_time" required>
+                </div>
+                <div class="form-group">
+                    <label for="end_time">End Time</label>
+                    <input type="time" id="end_time" name="end_time" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="day">Day</label>
+                <select id="day" name="day" required>
+                    <option value="">Select Day</option>
+                    <option value="Monday">Monday</option>
+                    <option value="Tuesday">Tuesday</option>
+                    <option value="Wednesday">Wednesday</option>
+                    <option value="Thursday">Thursday</option>
+                    <option value="Friday">Friday</option>
+                </select>
+            </div>
+            <button type="submit" class="submit-btn">Update Time</button>
+        </form>
+    </div>
+
+    <div class="two-column">
+        <!-- Remove Course from History -->
+        <div class="form-section">
+            <h3>Remove Course from History</h3>
+            <form method="POST" action="{{ url_for('admin_remove_course_history') }}">
+                <div class="form-group">
+                    <label for="history_student_id">Student ID</label>
+                    <input type="text" id="history_student_id" name="student_id" required>
+                </div>
+                <div class="form-group">
+                    <label for="history_course_code">Course Code</label>
+                    <input type="text" id="history_course_code" name="course_code" placeholder="e.g., CPSC101" required>
+                </div>
+                <button type="submit" class="submit-btn">Remove from History</button>
+            </form>
+        </div>
+
+        <!-- Update Grade in Course History -->
+        <div class="form-section">
+            <h3>Update Grade in Course History</h3>
+            <form method="POST" action="{{ url_for('admin_update_grade') }}">
+                <div class="form-group">
+                    <label for="grade_student_id">Student ID</label>
+                    <input type="text" id="grade_student_id" name="student_id" required>
+                </div>
+                <div class="form-group">
+                    <label for="grade_course_code">Course Code</label>
+                    <input type="text" id="grade_course_code" name="course_code" placeholder="e.g., CPSC101" required>
+                </div>
+                <div class="form-group">
+                    <label for="grade">Grade</label>
+                    <select id="grade" name="grade" required>
+                        <option value="">Select Grade</option>
+                        <option value="A+">A+</option>
+                        <option value="A">A</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B">B</option>
+                        <option value="B-">B-</option>
+                        <option value="C+">C+</option>
+                        <option value="C">C</option>
+                        <option value="C-">C-</option>
+                        <option value="D+">D+</option>
+                        <option value="D">D</option>
+                        <option value="D-">D-</option>
+                        <option value="F">F</option>
+                        <option value="W">W</option>
+                    </select>
+                </div>
+                <button type="submit" class="submit-btn">Update Grade</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

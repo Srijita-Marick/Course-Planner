@@ -1,5 +1,5 @@
 from course_planner.model import (db, Course, Section, Time_slot, Room, Course_history, Student)
-import services
+import course_planner.services as services
 
 def remove_student_from_course(student_id, section_id):
     return services.drop_course(student_id, section_id)
