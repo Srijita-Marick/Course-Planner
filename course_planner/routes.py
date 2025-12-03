@@ -113,7 +113,7 @@ def mfa():
             if session.get("student_id"):
                 return redirect(url_for('home'))
             elif session.get("admin_username"):
-                return redirect(url_for('adminhome'))
+                return redirect(url_for('admin_home'))
             else:
                 return redirect(url_for('account'))
         return render_template("mfa.html", title="Authenticate")
@@ -260,8 +260,20 @@ def account():
 
             return redirect(url_for("account"))
 
+    student = services.get_student_by_username(username)
+    if student:
+        session.setdefault("name", student.name if hasattr(student, 'name') else "")
+        session.setdefault("email", student.email if hasattr(student, 'email') else "")
+        session.setdefault("student_id", student.student_id if hasattr(student, 'student_id') else "")
+        session.setdefault("degree", student.degree if hasattr(student, 'degree') else "")
+        session.setdefault("year_of_study", student.year if hasattr(student, 'year_of_study') else 1)
+    else:
+        session.setdefault("name", "")
+        session.setdefault("email", "")
+        session.setdefault("student_id", "")
+        session.setdefault("degree", "")
+        session.setdefault("year_of_study", 1)
     return render_template("user_settings.html", title="Account")
-
 
 @app.route("/password", methods=["POST", "GET"])
 def password():
@@ -304,7 +316,6 @@ def api_courses():
     sections = services.get_all_course_sections(q)
     return jsonify(sections)
 
-
 @app.route('/api/enrolled', methods=['GET'])
 def api_enrolled():
     if not session.get('student_id'):
@@ -335,7 +346,6 @@ def api_enrolled():
         'waitlisted': [serialize_row(r) for r in waitlisted]
     })
 
-
 @app.route('/api/enroll', methods=['POST'])
 def api_enroll():
     if not session.get('student_id'):
@@ -359,7 +369,6 @@ def api_enroll():
     if section:
         remaining = section.capacity - section.current_student_number
     return jsonify({'message': msg, 'section': {'section_id': section_id, 'remaining': remaining, 'waitlist_count': waitlist_count}})
-
 
 @app.route('/api/drop', methods=['POST'])
 def api_drop():
@@ -385,7 +394,7 @@ def api_drop():
     return jsonify({'message': msg, 'section': {'section_id': section_id, 'remaining': remaining, 'waitlist_count': waitlist_count}})
 
 @app.route("/adminhome")
-def adminhome():
+def admin_home():
     if not session.get('admin_username'):
         flash('Access denied. Admin privileges required.', 'danger')
         return redirect(url_for('home'))
