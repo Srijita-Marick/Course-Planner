@@ -400,3 +400,38 @@ def admin_home():
         flash('Access denied. Admin privileges required.', 'danger')
         return redirect(url_for('home'))
     return render_template("admin_home.html", title="Admin Dashboard")
+
+@app.route("/admin/remove_student", methods=["POST"])
+def admin_remove_student():
+    student_id = request.form.get('student_id')
+    section_id = request.form.get('section_id')
+    result = admin_services.remove_student_from_course(student_id, section_id)
+    if result == "Course successfully dropped.":
+        flash(f'Student {student_id} removed from section {section_id}', 'success')
+    else:
+        flash(result, 'danger')
+    return redirect(url_for('admin_home'))
+
+@app.route("/admin/add_student", methods=["POST"])
+def admin_add_student():
+    student_id = request.form.get('student_id')
+    section_id = request.form.get('section_id')
+    result = admin_services.add_student_to_course(student_id, section_id)
+    if result == "Student successfully enrolled in the course." or result == "Student has been waitlisted.":
+        flash(f'Student {student_id} added to section {section_id}', 'success')
+    else:
+        flash(result, 'danger')
+    return redirect(url_for('admin_home'))
+
+@app.route("/admin/swap_students", methods=["POST"])
+def admin_swap_students():
+    s1 = request.form.get('student1_id')
+    s2 = request.form.get('student2_id')
+    s1_section = request.form.get('student1_section_id')
+    s2_section = request.form.get('student2_section_id')
+    result = admin_services.swap_two_students(s1, s2, s1_section, s2_section)
+    if result.startswith("Swap successful:"):
+        flash(result, 'success')
+    else:
+        flash(result, 'danger')
+    return redirect(url_for('admin_home'))
