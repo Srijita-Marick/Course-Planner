@@ -8,9 +8,10 @@ from flask import jsonify
 @app.route("/")
 @app.route("/welcome")
 def welcome():
-    if session.get("logged_in_user"):
+    """
+        if session.get("logged_in_user"):
         return redirect(url_for("home"))
-
+    """
     return render_template("welcome.html", title="Welcome")
 
 @app.route("/about")
