@@ -231,6 +231,14 @@ def student_taken_or_enrolled_course(student_id, course_code):
     
     return False
 
+def student_taken(student_id, course_code):
+    history =  (Course_history.query.filter_by(student_id=student_id, course_code=course_code)
+                .filter(Course_history.grade != 'W').first()
+    )
+    if history:
+        return True
+    return False
+
 # add course
 def add_course(student_id, section_id):
     section = get_section_by_id(section_id)
@@ -246,7 +254,7 @@ def add_course(student_id, section_id):
 
     prerequisite_codes = parse_codes(course.prerequisite)
     for pre_code in prerequisite_codes:
-        if not student_taken_or_enrolled_course(student_id, pre_code):
+        if not student_taken(student_id, pre_code):
             return f"Prerequisite {pre_code} not satisfied."
         
     antirequisite_codes = parse_codes(course.antirequisite)
