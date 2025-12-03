@@ -76,6 +76,17 @@
     <form method="POST" action="{{ url_for('signup') }}">
         <label for="username">Username</label>
         <input type="text" id="username" name="username" placeholder="username123" required>
+        
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" required value="{{ session['name'] }}">
+        
+        <label for="degree">Degree</label>
+        <select id="degree" name="degree" required>
+            <option value="Computer Science" selected>Computer Science</option>
+        </select>
+        
+        <label for="year_of_study">Year of Study</label>
+        <input type="number" id="year_of_study" name="year_of_study" required value="{{ session['year_of_study'] }}" min="1">
 
         <label for="email">Email</label>
         <input type="email" id="email" name="email" placeholder="name@example.com" required>

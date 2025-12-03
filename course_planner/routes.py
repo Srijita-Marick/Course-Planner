@@ -29,12 +29,17 @@ def signup():
 
     if request.method == "POST":
         username = request.form["username"]
+        name = request.form["name"]
+        degree = request.form["degree"]
+        year = request.form["year_of_study"]
         email = request.form["email"]
         password = request.form["password"]
         sign_up = services.create_account(username, email, password)
         if not sign_up:
             flash("Sign up unsuccessful, username or email might be taken already", "danger")
             return redirect(url_for("signup"))
+        else:
+            services.create_student(username, name, email, degree, year_of_study=year)
         flash("Sign up successful", "success")
         session["temp_user"] = username
         return redirect(url_for("mfa"))
