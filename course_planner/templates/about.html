@@ -22,17 +22,25 @@
     /* Back button */
     .back-btn {
         display: inline-block;
-        margin-top: 25px;
-        padding: 10px 18px;
-        background-color: #004c2c;
-        color: white;
+        padding: 0.8rem 1rem;
+        margin-right: 0.8rem;
+        color: white !important;
         font-weight: bold;
+        border: none;
         border-radius: 6px;
+        cursor: pointer;
         text-decoration: none;
+        
+        background-image: linear-gradient(177deg, #00693f, #004c2c 50%, #00301c);
     }
 
     .back-btn:hover {
-        background-color: #00693f;
+        background-image: linear-gradient(177deg, #008f56, #00693f 50%, #004c2c);
+    }
+    
+    .back-btn:active {
+        /*background-image: linear-gradient(177deg, #004c2c, #00693f 50%, #008f56);*/
+        background-image: linear-gradient(177deg, #00301c, #004c2c 50%, #00693f);
     }
 </style>
 

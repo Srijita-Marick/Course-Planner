@@ -27,7 +27,9 @@
     /* Styles all the fields */
     input[type="text"],
     input[type="email"],
-    input[type="password"] {
+    input[type="password"],
+    input[type="number"],
+    select{
         width: 100%;
         padding: 10px;
         margin-top: 5px;
@@ -39,19 +41,24 @@
     /* Signup Button details */
     input[type="submit"] {
         width: 100%;
-        padding: 12px;
-        margin-top: 20px;
-        background-color: #004c2c;
+        padding: 0.8rem;
+        margin-top: 1.2rem;
         color: white;
         font-weight: bold;
         border: none;
-        border-radius: 10px;
+        border-radius: 6px;
         cursor: pointer;
-        font-size: 18px;
+        
+        background-image: linear-gradient(177deg, #00693f, #004c2c 50%, #00301c);
     }
 
     input[type="submit"]:hover {
-        background-color: #00693f;
+        background-image: linear-gradient(177deg, #008f56, #00693f 50%, #004c2c);
+    }
+    
+    input[type="submit"]:active {
+        /*background-image: linear-gradient(177deg, #004c2c, #00693f 50%, #008f56);*/
+        background-image: linear-gradient(177deg, #00301c, #004c2c 50%, #00693f);
     }
 
     /* Already have an account text */
