@@ -13,6 +13,62 @@
 {% endblock %}
 
 
+{% block history %}
+<style>
+    .history-section {
+        margin-top: 2rem;
+    }
+    
+    .history-table {
+        width: 100%;
+        /*border: none !important;*/
+        /*border: 1px solid #333333;*/
+    }
+    
+    .history-thead {
+        background: #00693f;
+        color: white;
+        font-weight: bold;
+        /*border: 1px solid #333333;*/
+    }
+    
+    .h-cell {
+        background: white;
+        /*border: 1px solid #333333;*/
+    }
+</style>
+
+<div class="history-section content-section">
+    <h3>Course History</h3>
+    <table class="history-table" id="history-table">
+        <thead>
+        <th class="history-thead">Course</th>
+        <th class="history-thead">Grade</th>
+        </thead>
+        <tbody>
+        <script>
+            const historyTable = document.getElementById("history-table");
+            const courseHistoryList = {{course_history_list | tojson}};
+            for (let i = 0; i < courseHistoryList.length; i++) {
+                const course_code = courseHistoryList[i][0];
+                const grade = courseHistoryList[i][1];
+
+                const newRow = historyTable.insertRow();
+                const courseCell = newRow.insertCell();
+                courseCell.classList.add("h-cell");
+                courseCell.innerText = course_code;
+                const gradeCell = newRow.insertCell();
+                gradeCell.classList.add("h-cell");
+                gradeCell.innerText = grade;
+            }
+        
+        </script>
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
+
 {% block other %}
 <style>
     /* scheduler */
@@ -21,7 +77,7 @@
     }
     
     .schedule_table {
-        width: 99%;
+        width: 100%;
         border: 1px solid #333333;
         margin-top: 0;
         margin-left: auto;
@@ -53,9 +109,6 @@
     .day {
         text-align: center;
         font-size: 0.8em;
-    }
-    
-    th {
         background: #00693f;
         color: white;
         font-weight: bold;
@@ -87,12 +140,12 @@
             <colgroup>
                 <col class="time-col"/>
                     {% for day in days %}
-                <col class="day-col"/>
+                        <col class="day-col"/>
                     {% endfor %}
             </colgroup>
             <thead>
                 <tr>
-                    <th scope="col"></th>
+                    <th scope="col" class="day"></th>
                         {% for day in days %}
                             <th scope="col" class="day">{{ day }}</th>
                         {% endfor %}

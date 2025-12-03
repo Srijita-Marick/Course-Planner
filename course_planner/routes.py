@@ -175,8 +175,15 @@ def home():
     for course in waitlisted_courses:
         courseList.append([course.course_name, course.course_code, course.instructor, course.room_number, course.day, course.start, course.end])
     schedule, schedule_cells, times, days, cell_colour = schedule_from_courses(courseList)
-    return render_template("user_home.html", username=session["logged_in_user"],
-                           title="Home", schedule=schedule, schedule_cells=schedule_cells, times=times, days=days, cell_colour=cell_colour)
+
+    course_history = services.get_courses_taken(session["student_id"])
+    course_history_list = []
+    for course in course_history:
+        course_history_list.append([course.course_code, course.grade])
+
+    return render_template("user_home.html", username=session["logged_in_user"], title="Home", schedule=schedule,
+                           schedule_cells=schedule_cells, times=times, days=days, cell_colour=cell_colour,
+                           course_history_list=course_history_list)
 
 # To be updated
 @app.route("/roadmap", methods=["POST", "GET"])
