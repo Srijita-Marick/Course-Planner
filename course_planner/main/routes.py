@@ -191,9 +191,9 @@ def roadmap():
     if not session.get("student_id"):
         return redirect(url_for("account"))
     student_id = session["student_id"]
-    msg = services.get_roadmap(student_id=student_id,concentration='Cloud Computing')
-    flash(msg)
-    return render_template("index_2.html", msg=msg)
+    concentration = request.form.get('concentration', 'Cybersecurity')
+    msg = services.get_roadmap(student_id=student_id, concentration=concentration)
+    return render_template("roadmap.html", msg=msg)
 
 
 @app.route("/logout")

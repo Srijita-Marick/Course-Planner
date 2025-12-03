@@ -1,0 +1,153 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<style>
+    .roadmap-container {
+        max-width: 900px;
+        margin: 3rem auto;
+        padding: 2rem;
+    }
+
+    .roadmap-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .roadmap-header h1 {
+        color: #004c2c;
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .roadmap-header p {
+        color: #666;
+        font-size: 1.1rem;
+    }
+
+    .concentration-selector {
+        background: #f8f9fa;
+        padding: 2rem;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+        border: 2px solid #004c2c;
+    }
+
+    .concentration-selector h3 {
+        color: #004c2c;
+        margin-bottom: 1rem;
+    }
+
+    .concentration-buttons {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .concentration-btn {
+        background: white;
+        border: 2px solid #004c2c;
+        color: #004c2c;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .concentration-btn:hover {
+        background: #004c2c;
+        color: white;
+    }
+
+    .concentration-btn.active {
+        background: #00e493;
+        color: #004c2c;
+        border-color: #00e493;
+    }
+
+    .roadmap-content {
+        background: white;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 2rem;
+    }
+
+    .roadmap-content h2 {
+        color: #004c2c;
+        margin-bottom: 1.5rem;
+        font-size: 1.8rem;
+    }
+
+    .course-list {
+        display: grid;
+        gap: 1rem;
+    }
+
+    .course-card {
+        background: #f8f9fa;
+        border-left: 4px solid #004c2c;
+        padding: 1rem 1.5rem;
+        border-radius: 6px;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .course-card:hover {
+        transform: translateX(5px);
+        box-shadow: 0 4px 12px rgba(0, 76, 44, 0.15);
+    }
+
+    .course-code {
+        font-weight: bold;
+        color: #004c2c;
+        font-size: 1.1rem;
+    }
+</style>
+
+<div class="roadmap-container">
+    <div class="roadmap-header">
+        <h1 style="font-weight: bold;">Course Roadmap</h1>
+        <p>Plan your future courses based on your concentration</p>
+    </div>
+
+    <div class="concentration-selector">
+        <h3>Select Your Concentration:</h3>
+        <div class="concentration-buttons">
+            <form method="POST" style="display: inline;">
+                <input type="hidden" name="concentration" value="Cybersecurity">
+                <button type="submit" class="concentration-btn {% if selected_concentration == 'Cybersecurity' %}active{% endif %}">
+                    Cybersecurity
+                </button>
+            </form>
+            <form method="POST" style="display: inline;">
+                <input type="hidden" name="concentration" value="Artificial Intelligence">
+                <button type="submit" class="concentration-btn {% if selected_concentration == 'Artificial Intelligence' %}active{% endif %}">
+                    Artificial Intelligence
+                </button>
+            </form>
+            <form method="POST" style="display: inline;">
+                <input type="hidden" name="concentration" value="Cloud Computing">
+                <button type="submit" class="concentration-btn {% if selected_concentration == 'Cloud Computing' %}active{% endif %}">
+                    Cloud Computing
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="roadmap-content">
+        {% if msg and msg|length > 0 %}
+            <h2>Courses You Need to Take</h2>
+            <div class="course-list">
+                {% for course_code in msg %}
+                    <div class="course-card">
+                        <span class="course-code">{{ course_code }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
