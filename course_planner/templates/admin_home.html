@@ -206,11 +206,11 @@
             <h3>Update Course Prerequisites</h3>
             <form method="POST" action="{{ url_for('admin_update_prerequisites') }}">
                 <div class="form-group">
-                    <label for="prereq_section_id">Section ID</label>
+                    <label for="prereq_section_id">Course Code</label>
                     <input type="text" id="prereq_section_id" name="section_id" required>
                 </div>
                 <div class="form-group">
-                    <label for="prerequisites">Prerequisites</label>
+                    <label for="prerequisites">New Prerequisites</label>
                     <input type="text" id="prerequisites" name="prerequisites" placeholder="e.g., CPSC101,CPSC102" required>
                 </div>
                 <button type="submit" class="submit-btn">Update Prerequisites</button>
@@ -224,11 +224,11 @@
             <h3>Update Course Antirequisites</h3>
             <form method="POST" action="{{ url_for('admin_update_antirequisites') }}">
                 <div class="form-group">
-                    <label for="antireq_section_id">Section ID</label>
+                    <label for="antireq_section_id">Course Code</label>
                     <input type="text" id="antireq_section_id" name="section_id" required>
                 </div>
                 <div class="form-group">
-                    <label for="antirequisites">Antirequisites</label>
+                    <label for="antirequisites">New Antirequisites</label>
                     <input type="text" id="antirequisites" name="antirequisites" placeholder="e.g., CPSC201,CPSC202" required>
                 </div>
                 <button type="submit" class="submit-btn">Update Antirequisites</button>

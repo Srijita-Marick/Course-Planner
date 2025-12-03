@@ -435,3 +435,83 @@ def admin_swap_students():
     else:
         flash(result, 'danger')
     return redirect(url_for('admin_home'))
+
+@app.route("/admin/update_capacity", methods=["POST"])
+def admin_update_capacity():
+    section_id = request.form.get('section_id')
+    new_capacity = request.form.get('new_capacity')
+    result = admin_services.update_class_capacity(section_id, int(new_capacity))
+    if result.startswith("Class capacity of"):
+        flash(result, 'success')
+    else:
+        flash(result, 'danger')
+    return redirect(url_for('admin_home'))
+
+@app.route("/admin/update_prerequisites", methods=["POST"])
+def admin_update_prerequisites():
+    section_id = request.form.get('section_id')
+    prerequisites = request.form.get('prerequisites')
+    result = admin_services.update_course_prerequisites(section_id, prerequisites)
+    if result == "Course prerequisites updated successfully":
+        flash(result, 'success')
+    else:
+        flash(result, 'danger')
+    return redirect(url_for('admin_home'))
+
+@app.route("/admin/update_antirequisites", methods=["POST"])
+def admin_update_antirequisites():
+    section_id = request.form.get('section_id')
+    antirequisites = request.form.get('antirequisites')
+    result = admin_services.update_course_antirequisites(section_id, antirequisites)
+    if result == "Course antirequisites updated successfully":
+        flash(result, 'success')
+    else:
+        flash(result, 'danger')
+    return redirect(url_for('admin_home'))
+
+@app.route("/admin/update_time", methods=["POST"])
+def admin_update_time():
+    section_id = request.form.get('section_id')
+    start = request.form.get('start_time')
+    end = request.form.get('end_time')
+    day = request.form.get('day')
+    result = admin_services.update_time_of_section(section_id, start, end, day)
+    if result == "Time slot updated successfully":
+        flash(result, 'success')
+    else:
+        flash(result, 'danger')
+    return redirect(url_for('admin_home'))
+
+@app.route("/admin/update_room", methods=["POST"])
+def admin_update_room():
+    section_id = request.form.get('section_id')
+    new_room = request.form.get('new_room')
+    result = admin_services.update_room(section_id, new_room)
+    if result == "Room updated successfully":
+        flash(result, 'success')
+    else:
+        flash(result, 'danger')
+    return redirect(url_for('admin_home'))
+
+@app.route("/admin/remove_course_history", methods=["POST"])
+def admin_remove_course_history():
+    student_id = request.form.get('student_id')
+    course_code = request.form.get('course_code')
+    result = admin_services.remove_course_from_course_history(student_id, course_code)
+    if result and "Invalid" in result or "not in" in result:
+        flash(result, 'danger')
+    else:
+        flash(result, 'success')
+    return redirect(url_for('admin_home'))
+
+@app.route("/admin/update_grade", methods=["POST"])
+def admin_update_grade():
+    student_id = request.form.get('student_id')
+    course_code = request.form.get('course_code')
+    grade = request.form.get('grade')
+    result = admin_services.update_grade_in_course_history(student_id, course_code, grade)
+    if result == "Grade updated successfully":
+        flash(result, 'success')
+    else:
+        flash(result, 'danger')
+    return redirect(url_for('admin_home'))
