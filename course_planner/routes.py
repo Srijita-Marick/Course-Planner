@@ -20,8 +20,10 @@ def about():
 
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
-    if session.get("logged_in_user"):
+    """
+        if session.get("logged_in_user"):
         return redirect(url_for("home"))
+    """
 
     if request.method == "POST":
         username = request.form["username"]
@@ -43,8 +45,10 @@ def signup():
 
 @app.route("/login", methods=["POST", "GET"])
 def login():
-    if session.get("logged_in_user"):
+    """
+        if session.get("logged_in_user"):
         return redirect(url_for("home"))
+    """
 
     if request.method == "POST":
         username = request.form["username"]
@@ -62,8 +66,10 @@ def mfa():
     if not session.get("temp_user"):
         return redirect(url_for("login"))
 
-    if session.get("logged_in_user"):
+    """
+        if session.get("logged_in_user"):
         return redirect(url_for("home"))
+    """
 
     username = session["temp_user"]
     if request.method == "GET":
@@ -495,7 +501,7 @@ def admin_update_room():
 
 @app.route("/admin/remove_course_history", methods=["POST"])
 def admin_remove_course_history():
-    student_id = request.form.get('student_id')
+    student_id = int(request.form.get('student_id'))
     course_code = request.form.get('course_code')
     result = admin_services.remove_course_from_course_history(student_id, course_code)
     if result and "Invalid" in result or "not in" in result:
