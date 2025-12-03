@@ -252,7 +252,7 @@
                 } else {
                     enrollBtnHtml = `<button class='enrollBtn' data-section-id='${section.section_id}'>${actionLabel}</button>`;
                 }
-                div.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><strong>${section.course_code} - ${section.course_name}</strong><span style="font-size:12px;">${section.instructor}</span></div><div style='margin-top:6px'>${section.day} ${section.start}-${section.end} ${seatsBadge} ${enrollBtnHtml}</div><div style='margin-top:6px; font-size:12px; color:#444;'>${seatsText} &nbsp; | &nbsp; ${waitlistText}</div><div style='margin-top:6px; font-size:12px; color:#444;'>Prereq: ${renderCodes(prereqText)} &nbsp; | &nbsp; Antireq: ${renderCodes(antiText)}</div>`;
+                div.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><strong>${section.course_code} - ${section.course_name}</strong><span style="font-size:12px;">Sec ${section.section_id}</span></div><div style='margin-top:6px; font-size:12px;'><strong>${section.instructor}</strong> - ${section.day} ${section.start}-${section.end}</div><div style='margin-top:6px'>${seatsBadge} ${enrollBtnHtml}</div><div style='margin-top:6px; font-size:12px; color:#444;'>${seatsText} &nbsp; | &nbsp; ${waitlistText}</div><div style='margin-top:6px; font-size:12px; color:#444;'>Prereq: ${renderCodes(prereqText)} &nbsp; | &nbsp; Antireq: ${renderCodes(antiText)}</div>`;
                 div.addEventListener('click', function(e) {
                     if (e.target.classList.contains('enrollBtn')) return; // ignore container click when button targeted
                     toggleSelectCourse(div, section);

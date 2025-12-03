@@ -8,10 +8,6 @@ from flask import jsonify
 @app.route("/")
 @app.route("/welcome")
 def welcome():
-    """
-        if session.get("logged_in_user"):
-        return redirect(url_for("home"))
-    """
     return render_template("welcome.html", title="Welcome")
 
 @app.route("/about")
@@ -20,15 +16,9 @@ def about():
 
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
-    """
-        if session.get("logged_in_user"):
-        return redirect(url_for("home"))
-    """
-
     if request.method == "POST":
         username = request.form["username"]
         name = request.form["name"]
-        degree = request.form["degree"]
         year = request.form["year_of_study"]
         email = request.form["email"]
         password = request.form["password"]
@@ -37,7 +27,7 @@ def signup():
             flash("Sign up unsuccessful, username or email might be taken already", "danger")
             return redirect(url_for("signup"))
         else:
-            services.create_student(username, name, email, degree, year_of_study=year)
+            services.create_student(username=username, name=name, email=email, degree="Computer Science", year_of_study=year)
         flash("Sign up successful", "success")
         session["temp_user"] = username
         return redirect(url_for("mfa"))
@@ -45,11 +35,6 @@ def signup():
 
 @app.route("/login", methods=["POST", "GET"])
 def login():
-    """
-        if session.get("logged_in_user"):
-        return redirect(url_for("home"))
-    """
-
     if request.method == "POST":
         username = request.form["username"]
         password = request.form["password"]
@@ -65,11 +50,6 @@ def login():
 def mfa():
     if not session.get("temp_user"):
         return redirect(url_for("login"))
-
-    """
-        if session.get("logged_in_user"):
-        return redirect(url_for("home"))
-    """
 
     username = session["temp_user"]
     if request.method == "GET":
@@ -273,7 +253,7 @@ def account():
         session.setdefault("email", student.email if hasattr(student, 'email') else "")
         session.setdefault("student_id", student.student_id if hasattr(student, 'student_id') else "")
         session.setdefault("degree", student.degree if hasattr(student, 'degree') else "")
-        session.setdefault("year_of_study", student.year if hasattr(student, 'year_of_study') else 1)
+        session.setdefault("year_of_study", student.year_of_study if hasattr(student, 'year_of_study') else 1)
     else:
         session.setdefault("name", "")
         session.setdefault("email", "")

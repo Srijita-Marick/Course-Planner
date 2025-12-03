@@ -86,8 +86,9 @@ def change_account_email_by_username(username, new_email):
     return None
 
 # Student
-def create_student(username, student_id, name, email, degree, year_of_study):
-    student = Student(username=username, student_id=student_id, name=name, email=email, degree=degree, year_of_study=year_of_study)
+def create_student(username, name, email, degree, year_of_study):
+    new_id = get_next_student_id()
+    student = Student(username=username, student_id=new_id, name=name, email=email, degree=degree, year_of_study=year_of_study)
     db.session.add(student)
     db.session.commit()
     return student
@@ -239,7 +240,10 @@ def add_course(student_id, section_id):
     course = get_course_by_code(section.course_code)
     if not course:
         return "Course does not exist."
-    
+
+    if student_taken_or_enrolled_course(student_id, course.course_code):
+        return "Course already enrolled."
+
     prerequisite_codes = parse_codes(course.prerequisite)
     for pre_code in prerequisite_codes:
         if not student_taken_or_enrolled_course(student_id, pre_code):
@@ -414,6 +418,7 @@ def get_all_course_sections(query: str | None = None):
         db.session.query(Section, Course, Time_slot)
         .join(Course, Section.course_code == Course.course_code)
         .join(Time_slot, Section.slot_id == Time_slot.slot_id)
+        .distinct()
     )
     if query:
         sq = f"%{query}%"
