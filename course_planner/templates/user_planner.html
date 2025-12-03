@@ -424,7 +424,6 @@
                 message.innerHTML = (data.message || 'Success') + " <a href='/home' style='margin-left:8px;'>View My Schedule</a>";
                 // refresh
                 await renderEnrolled();
-                await renderCourses(searchBar.value.trim());
                 if (btn) btn.disabled = false;
             }
 
@@ -506,7 +505,6 @@
                 }
                 message.textContent = data.message || 'Success';
                 await renderEnrolled();
-                await renderCourses(searchBar.value.trim());
             }
 
             // Modal creation & handling
