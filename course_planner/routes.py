@@ -1,12 +1,9 @@
-from functools import reduce
 from math import *
-
-import flask
 from flask import render_template, request, session, url_for, redirect, flash
 from course_planner import app
 import course_planner.services as services
+import course_planner.admin_services as admin_services
 from flask import jsonify
-from flask import abort
 
 @app.route("/")
 @app.route("/welcome")
@@ -16,11 +13,9 @@ def welcome():
 
     return render_template("welcome.html", title="Welcome")
 
-
 @app.route("/about")
 def about():
     return render_template("about.html", title="About")
-
 
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
@@ -40,7 +35,6 @@ def signup():
         return redirect(url_for("mfa"))
     return render_template("sign_up.html", title="Sign Up")
 
-
 @app.route("/login", methods=["POST", "GET"])
 def login():
     if session.get("logged_in_user"):
@@ -56,7 +50,6 @@ def login():
         session["temp_user"] = username
         return redirect(url_for("mfa"))
     return render_template("login.html", title="Login")
-
 
 @app.route("/mfa", methods=["POST", "GET"])
 def mfa():
@@ -120,14 +113,12 @@ def mfa():
                 return redirect(url_for('account'))
         return render_template("mfa.html", title="Authenticate")
 
-
 def time_to_index(time):
     hour, minute = time.split(":")
     hour = int(hour)
     minute = int(minute)
     index = (hour - 8) * 2 + ceil(minute / 30)
     return index
-
 
 def schedule_from_courses(courses):
     times = ["08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30",
@@ -172,7 +163,6 @@ def schedule_from_courses(courses):
 
     return schedule, schedule_cells, times, days, cell_colour
 
-
 @app.route("/home")
 def home():
     # Get the logged-in user from session
@@ -195,15 +185,6 @@ def home():
     schedule, schedule_cells, times, days, cell_colour = schedule_from_courses(courseList)
     return render_template("user_home.html", username=session["logged_in_user"],
                            title="Home", schedule=schedule, schedule_cells=schedule_cells, times=times, days=days, cell_colour=cell_colour)
-
-
-@app.route("/adminhome", methods=["POST", "GET"])
-def adminhome():
-    username = session.get("logged_in_user")
-    if not username:
-        return redirect(url_for("login"))
-    return render_template("admin_home.html", username=session["admin_username"], name=session["admin_name"],
-                           email=session["admin_email"])
 
 # To be updated
 @app.route("/roadmap", methods=["POST", "GET"])
@@ -397,3 +378,10 @@ def api_drop():
     if section:
         remaining = section.capacity - section.current_student_number
     return jsonify({'message': msg, 'section': {'section_id': section_id, 'remaining': remaining, 'waitlist_count': waitlist_count}})
+
+@app.route("/adminhome")
+def adminhome():
+    if not session.get('admin_username'):
+        flash('Access denied. Admin privileges required.', 'danger')
+        return redirect(url_for('home'))
+    return render_template("admin_home.html", title="Admin Dashboard")
